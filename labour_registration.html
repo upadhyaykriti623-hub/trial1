@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labour Registration | KaamSetu / कामसेतु</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #FFF8E7;
+            color: #4B3621;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .form-container {
+            background: #FFF1D6;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 350px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #6B4226;
+        }
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: 500;
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+            margin-top: 5px;
+        }
+        input, select {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+        }
+        input:disabled {
+            background: #f0f0f0;
+            cursor: not-allowed;
+        }
+        button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px;
+            background: #FF7F11;
+            color: white;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover {
+            background: #6B4226;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .mic-btn {
+            margin-left: 5px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        .send-otp-btn {
+            margin: 0;
+            width: auto;
+            padding: 8px 15px;
+            font-size: 14px;
+            margin-left: 5px;
+        }
+        .otp-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #FFE5CC;
+            border-radius: 10px;
+            border: 2px solid #FF7F11;
+            display: none;
+        }
+        .otp-section.active {
+            display: block;
+        }
+        .otp-status {
+            margin-top: 10px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .otp-verified {
+            color: green;
+        }
+        .otp-error {
+            color: red;
+        }
+        .otp-timer {
+            color: #FF7F11;
+            font-weight: bold;
+        }
+        .home-btn {
+            display: block;
+            margin: 20px auto 0 auto;
+            text-decoration: none;
+            background: #6B4226;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-align: center;
+        }
+        .home-btn:hover {
+            background: #FF7F11;
+        }
+        .lang-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .lang-selector select {
+            background: #FF7F11;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 16px;
+            padding-right: 35px;
+        }
+        .lang-selector select:hover {
+            background-color: #6B4226;
+            transform: scale(1.05);
+        }
+        .checkbox-group {
+            margin-top: 10px;
+            background: #FFF8E7;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .checkbox-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .checkbox-item label {
+            margin: 0;
+            font-weight: 400;
+            cursor: pointer;
+        }
+        .error-msg {
+            color: red;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="lang-selector">
+        <select id="langSelector" onchange="changeLanguage(this.value)">
+            <option value="en">English</option>
+            <option value="hi">हिंदी (Hindi)</option>
+            <option value="bn">বাংলা (Bengali)</option>
+            <option value="te">తెలుగు (Telugu)</option>
+            <option value="mr">मराठी (Marathi)</option>
+            <option value="ta">தமிழ் (Tamil)</option>
+            <option value="ur">اردو (Urdu)</option>
+            <option value="gu">ગુજરાતી (Gujarati)</option>
+            <option value="kn">ಕನ್ನಡ (Kannada)</option>
+            <option value="or">ଓଡ଼ିଆ (Odia)</option>
+            <option value="ml">മലയാളം (Malayalam)</option>
+            <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+            <option value="as">অসমীয়া (Assamese)</option>
+        </select>
+    </div>
+
+    <div class="form-container">
+        <h1 id="formTitle">Labour Registration</h1>
+        <form id="registrationForm">
+            <label id="nameLabel">Name</label>
+            <div class="input-group">
+                <input type="text" id="name" placeholder="">
+                <span class="mic-btn" onclick="startVoiceInput('name')">🎤</span>
+            </div>
+
+            <label id="ageLabel">Age</label>
+            <input type="number" id="age" placeholder="" oninput="checkFormCompletion()">
+            <div class="error-msg" id="ageError"></div>
+
+            <label id="genderLabel">Gender</label>
+            <select id="gender" onchange="checkFormCompletion()">
+                <option value="">-- Select Gender --</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+            </select>
+
+            <label id="tradeLabel">Trade/Profession</label>
+            <div class="checkbox-group" id="tradeGroup"></div>
+            <div class="error-msg" id="tradeError"></div>
+
+            <label id="contactLabel">Contact Number</label>
+            <div class="input-group">
+                <input type="tel" id="contact" placeholder="">
+                <span class="mic-btn" onclick="startVoiceInput('contact')">🎤</span>
+            </div>
+
+            <!-- Assistant column section -->
+            <label id="assistantLabel">Can you bring an assistant with you?</label>
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <input type="radio" id="assistantYes" name="canBringAssistant" value="yes" onchange="toggleAssistantCount()">
+                    <label for="assistantYes" id="assistantYesLabel">Yes</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="radio" id="assistantMaybe" name="canBringAssistant" value="maybe" onchange="toggleAssistantCount()">
+                    <label for="assistantMaybe" id="assistantMaybeLabel">Maybe</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="radio" id="assistantNo" name="canBringAssistant" value="no" onchange="toggleAssistantCount()">
+                    <label for="assistantNo" id="assistantNoLabel">No</label>
+                </div>
+            </div>
+
+            <div id="assistantCountField" style="display:none; margin-top:10px; background:#FFF8E7; padding:10px; border-radius:8px;">
+                <label id="assistantCountLabel">Number of assistants</label>
+                <input type="number" id="assistantCount" placeholder="" min="1" oninput="checkFormCompletion()">
+            </div>
+            <!-- End Assistant column section -->
+
+            <div class="otp-section" id="otpSection">
+                <label id="verifyOtpLabel">Verify OTP</label>
+                <input type="text" id="otp" placeholder="Enter OTP" disabled>
+                <button type="button" class="send-otp-btn" id="verifyOtpBtn" onclick="verifyOtp()" disabled>Verify</button>
+                <div id="timerDisplay"></div>
+                <div class="otp-status" id="otpStatus"></div>
+            </div>
+
+            <label id="languageLabel">Languages Known</label>
+            <div class="checkbox-group" id="languageGroup"></div>
+            <div class="error-msg" id="languageError"></div>
+
+            <label id="areaLabel">Available Area</label>
+            <div class="input-group">
+                <input type="text" id="area" placeholder="" oninput="checkFormCompletion()">
+                <span class="mic-btn" onclick="startVoiceInput('area')">🎤</span>
+            </div>
+
+            <label id="wageLabel">Daily Wage</label>
+            <div class="input-group">
+                <input type="text" id="wage" placeholder="" oninput="checkFormCompletion()">
+                <span class="mic-btn" onclick="startVoiceInput('wage')">🎤</span>
+            </div>
+
+            <label id="workingHoursLabel">Working Hours (per day)</label>
+            <input type="text" id="workingHours" placeholder="" oninput="checkFormCompletion()">
+
+            <button type="button" id="registerBtn" onclick="submitForm()" disabled>Register</button>
+            <a href="#" class="home-btn" id="homeBtn">Back to Home</a>
+        </form>
+    </div>
+
+    <script>
+        let otpSent = false;
+        let otpVerified = false;
+        let otpTimer = null;
+        let generatedOtp = null;
+
+        const translations = {
+            otpSent: {
+                en: 'OTP sent to your phone',
+                hi: 'आपके फोन पर OTP भेजा गया',
+                bn: 'আপনার ফোনে OTP পাঠানো হয়েছে',
+                te: 'మీ ఫోన్‌కు OTP పంపిణీ చేయబడింది',
+                mr: 'तुमच्या फोनला OTP पाठवले गेले',
+                ta: 'உங்கள் ஃபோனுக்கு OTP அனுப்பப்பட்டது',
+                ur: 'آپ کے فون پر OTP بھیجا گیا',
+                gu: 'તમારા ફોનને OTP મોકલવામાં આવ્યો',
+                kn: 'ನಿಮ್ಮ ಫೋನ್‌ಗೆ OTP ಕಳುಹಿಸಲಾಗಿದೆ',
+                or: 'ଆପଣଙ୍କ ଫୋନ୍‌କୁ OTP ପଠାଇ ଦିଆଗଛି',
+                ml: 'നിങ്ങളുടെ ഫോണിലേക്ക് OTP അയച്ചിരിക്കുന്നു',
+                pa: 'ਤੁਹਾਡੇ ਫੋਨ ਨੂੰ OTP ਭੇਜਿਆ ਗਿਆ',
+                as: 'আপোনাৰ ফোনলৈ OTP পঠিওৱা হৈছে'
+            },
+            otpExpired: {
+                en: 'OTP Expired! Request new OTP',
+                hi: 'OTP समाप्त! नया OTP माँगें',
+                bn: 'OTP মেয়াদ উত্তীর্ণ! নতুন OTP অনুরোধ করুন',
+                te: 'OTP గడువు ముగిసింది! కొత్త OTPని అభ్యర్థించండి',
+                mr: 'OTP संपला! नवीन OTP मागा',
+                ta: 'OTP சாத்தியமற்றது! புதிய OTP கோரவும்',
+                ur: 'OTP کی مدت ختم ہو گئی! نیا OTP مانگیں',
+                gu: 'OTP સમાપ્ત થયો! નવો OTP માંગો',
+                kn: 'OTP ಮುಕ್ತಾಯವಾಗಿದೆ! ಹೊಸ OTP ಬೇಡಿಕೊಳ್ಳಿ',
+                or: 'OTP ସମାପ୍ତ! ନୂଆ OTP ମାଗନ୍ତୁ',
+                ml: 'OTP കാലാവധി കഴിഞ്ഞു! പുതിയ OTP ആവശ്യപ്പെടുക',
+                pa: 'OTP ਮਿਆਦ ਖਤਮ! ਨਵਾਂ OTP ਮੰਗੋ',
+                as: 'OTP সমাপ্ত! নতুন OTP অনুরোধ কৰক'
+            },
+            otpVerifiedSuccess: {
+                en: '✓ OTP Verified Successfully!',
+                hi: '✓ OTP सफलतापूर्वक सत्यापित!',
+                bn: '✓ OTP সফলভাবে যাচাই করা হয়েছে!',
+                te: '✓ OTP విజయవంతంగా ధృవీకరించబడింది!',
+                mr: '✓ OTP यशस्वीरित्या सत्यापित!',
+                ta: '✓ OTP வெற்றிகரமாக சரிபார்க்கப்பட்டது!',
+                ur: '✓ OTP کامیابی سے تصدیق ہو گیا!',
+                gu: '✓ OTP સફળતાપૂર્વક ચકાસાયું!',
+                kn: '✓ OTP ಯಶಸ್ವಿಯಾಗಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ!',
+                or: '✓ OTP ସଫଳତାର ସହିତ ଯାଚାଇ ହେଲା!',
+                ml: '✓ OTP വിജയകരമായി പരിശോധിച്ചു!',
+                pa: '✓ OTP ਸਫਲਤਾਪੂਰਵਕ ਤਸਦੀਕ!',
+                as: '✓ OTP সফলভাবে যাচাই'
+            },
+            otpInvalid: {
+                en: '✗ Invalid OTP! Please try again',
+                hi: '✗ गलत OTP! कृपया फिर से कोशिश करें',
+                bn: '✗ অবৈধ OTP! আবার চেষ্টা করুন',
+                te: '✗ చెల్లని OTP! మళ్లీ ప్రయత్నించండి',
+                mr: '✗ अमान्य OTP! कृपया पुन्हा प्रयत्न करा',
+                ta: '✗ தவறான OTP! மீண்டும் முயற்சி செய்க',
+                ur: '✗ غلط OTP! براہ کرم دوبارہ کوشش کریں',
+                gu: '✗ અમાન્ય OTP! કૃપયા ફરી પ્રયાસ કરો',
+                kn: '✗ ಅಮಾನ್ಯ OTP! ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
+                or: '✗ ଅବୈଧ OTP! ପୁନର୍ବାର ଚେଷ୍ଟା କରନ୍ତୁ',
+                ml: '✗ അസാധുവായ OTP! വീണ്ടും ശ്രമിക്കുക',
+                pa: '✗ ਗਲਤ OTP! ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ',
+                as: '✗ অবৈধ OTP! আবার চেষ্টা কৰক'
+            }
+        };
+
+        const languageData = {
+            en: {
+                formTitle: 'Labour Registration',
+                nameLabel: 'Name',
+                ageLabel: 'Age',
+                genderLabel: 'Gender',
+                tradeLabel: 'Trade/Profession',
+                contactLabel: 'Contact Number',
+                assistantLabel: 'Can you bring an assistant with you?',
+                assistantYesLabel: 'Yes',
+                assistantMaybeLabel: 'Maybe',
+                assistantNoLabel: 'No',
+                assistantCountLabel: 'Number of assistants',
+                verifyOtpLabel: 'Verify OTP',
+                languageLabel: 'Languages Known',
+                areaLabel: 'Available Area',
+                wageLabel: 'Daily Wage',
+                workingHoursLabel: 'Working Hours (per day)',
+                registerBtn: 'Register',
+                homeBtn: 'Back to Home',
+                trades: ['Plumber', 'Painter', 'Carpenter', 'Gardener', 'Electrician', 'Mason', 'Welder', 'Tailor', 'Driver', 'Cleaner', 'Security Guard', 'Domestic Helper', 'Cook'],
+                languages: ['English (English)', 'Hindi (Hindi)', 'Bengali (Bengali)', 'Telugu (Telugu)', 'Tamil (Tamil)', 'Urdu (Urdu)', 'Gujarati (Gujarati)', 'Kannada (Kannada)', 'Odia (Odia)', 'Malayalam (Malayalam)', 'Punjabi (Punjabi)', 'Assamese (Assamese)'],
+                verifyBtn: 'Verify',
+                ageError: 'Age must be 18 or above',
+                tradeError: 'Please select at least one trade/profession',
+                languageError: 'Please select at least one language',
+                validPhoneError: 'Please enter a valid phone number'
+            },
+            hi: {
+                formTitle: 'श्रम पंजीकरण',
+                nameLabel: 'नाम',
+                ageLabel: 'आयु',
+                genderLabel: 'लिंग',
+                tradeLabel: 'व्यापार/व्यवसाय',
+                contactLabel: 'संपर्क संख्या',
+                assistantLabel: 'क्या आप अपने साथ एक सहायक ला सकते हैं?',
+                assistantYesLabel: 'हाँ',
+                assistantMaybeLabel: 'शायद',
+                assistantNoLabel: 'नहीं',
+                assistantCountLabel: 'सहायकों की संख्या',
+                verifyOtpLabel: 'OTP सत्यापित करें',
+                languageLabel: 'ज्ञात भाषाएँ',
+                areaLabel: 'उपलब्ध क्षेत्र',
+                wageLabel: 'दैनिक मजदूरी',
+                workingHoursLabel: 'कार्य घंटे (प्रति दिन)',
+                registerBtn: 'पंजीकरण',
+                homeBtn: 'होम पर वापस जाएं',
+                trades: ['प्लंबर', 'पेंटर', 'बढ़ई', 'माली', 'विद्युत', 'राजमिस्त्री', 'वेल्डर', 'ट्रेलर', 'ड्राइवर', 'सफाई कर्मचारी', 'सुरक्षा गार्ड', 'घरेलू सहायक', 'रसोइया'],
+                languages: ['English (अंग्रेज़ी)', 'Hindi (हिंदी)', 'Bengali (बंगाली)', 'Telugu (तेलुगु)', 'Tamil (तमिल)', 'Urdu (उर्दू)', 'Gujarati (गुजराती)', 'Kannada (कन्नड़)', 'Odia (ओडिया)', 'Malayalam (मलयालम)', 'Punjabi (पंजाबी)', 'Assamese (असमिया)'],
+                verifyBtn: 'सत्यापित करें',
+                ageError: 'आयु 18 वर्ष या उससे अधिक होनी चाहिए',
+                tradeError: 'कृपया कम से कम एक पेशा चुनें',
+                languageError: 'कृपया कम से कम एक भाषा चुनें',
+                validPhoneError: 'कृपया एक वैध फोन नंबर दर्ज करें'
+            },
+            bn: {
+                formTitle: 'শ্রম নিবন্ধন',
+                nameLabel: 'নাম',
+                ageLabel: 'বয়স',
+                genderLabel: 'লিঙ্গ',
+                tradeLabel: 'বাণিজ্য/পেশা',
+                contactLabel: 'যোগাযোগ সংখ্যা',
+                assistantLabel: 'আপনি কি আপনার সাথে একজন সহায়ক নিয়ে আসতে পারেন?',
+                assistantYesLabel: 'হ্যাঁ',
+                assistantMaybeLabel: 'হয়তো',
+                assistantNoLabel: 'না',
+                assistantCountLabel: 'সহায়কের সংখ্যা',
+                verifyOtpLabel: 'OTP যাচাই করুন',
+                languageLabel: 'পরিচিত ভাষা',
+                areaLabel: 'উপলব্ধ এলাকা',
+                wageLabel: 'দৈনিক মজুরি',
+                workingHoursLabel: 'কাজের ঘন্টা (প্রতিদিন)',
+                registerBtn: 'নিবন্ধন',
+                homeBtn: 'হোমে ফিরুন',
+                trades: ['প্লাম্বার', 'পেইন্টার', 'কার্পেন্টার', 'মালী', 'ইলেকট্রিশিয়ান', 'রাজমিস্ত্রী', 'ওয়েল্ডার', 'ট্রেইলার চালক', 'চালক', 'পরিষ্কারক', 'নিরাপত্তা প্রহরী', 'গৃহসহায়ক', 'রাঁধুনি'],
+                languages: ['English (ইংরেজী)', 'Hindi (হিন্দি)', 'Bengali (বাংলা)', 'Telugu (তেলুগু)', 'Tamil (তামিল)', 'Urdu (উর্দু)', 'Gujarati (গুজরাটি)', 'Kannada (কন্নড়)', 'Odia (ওডিয়া)', 'Malayalam (মালয়ালাম)', 'Punjabi (পাঞ্জাবি)', 'Assamese (আসামি)'],
+                verifyBtn: 'যাচাই করুন',
+                ageError: 'বয়স ১৮ বছর বা তার বেশি হতে হবে',
+                tradeError: 'দয়া করে কমপক্ষে একটি পেশা নির্বাচন করুন',
+                languageError: 'দয়া করে কমপক্ষে একটি ভাষা নির্বাচন করুন',
+                validPhoneError: 'দয়া করে একটি বৈধ ফোন নম্বর প্রবেশ করুন'
+            },
+            te: {
+                formTitle: 'శ్రమ నిబంధన',
+                nameLabel: 'పేరు',
+                ageLabel: 'వయస్సు',
+                genderLabel: 'లింగం',
+                tradeLabel: 'వాణిజ్యం/వృత్తి',
+                contactLabel: 'సంపర్క సంఖ్య',
+                assistantLabel: 'మీరు మీ సాథె సહాయకనిని తీసుకురాలేరా?',
+                assistantYesLabel: 'అవును',
+                assistantMaybeLabel: 'బహుశా',
+                assistantNoLabel: 'కాదు',
+                assistantCountLabel: 'సహాయకుల సంఖ్య',
+                verifyOtpLabel: 'OTP ధృవీకరించండి',
+                languageLabel: 'తెలిసిన భాషలు',
+                areaLabel: 'అందుబాటులో ఉన్న ప్రాంతం',
+                wageLabel: 'రోజువారీ వేతనం',
+                workingHoursLabel: 'పని గంటలు (రోజుకు)',
+                registerBtn: 'నిబంధన చేయండి',
+                homeBtn: 'హోమ్‌కు తిరిగి వెళ్లండి',
+                trades: ['ప్లంబర్', 'పెయింటర్', 'కార్పెంటర్', 'మాలీ', 'విద్యుత్‌కుడు', 'రాజమిస్త్రీ', 'వెల్డర్', 'ట్రైలర్ డ్రైవర్', 'డ్రైవర్', 'క్లీనర్', 'సెక్యూరిటీ గార్డ్', 'గృహ సహాయక', 'కుక్'],
+                languages: ['English (ఆంగ్లం)', 'Hindi (హిందీ)', 'Bengali (బెంగాలీ)', 'Telugu (తెలుగు)', 'Tamil (తమిళ్)', 'Urdu (ఉర్దూ)', 'Gujarati (గుజరాతీ)', 'Kannada (కన్నడ)', 'Odia (ఒడియా)', 'Malayalam (మలయాళం)', 'Punjabi (పంజాబీ)', 'Assamese (అస్సామీ)'],
+                verifyBtn: 'ధృవీకరించండి',
+                ageError: 'వయస్సు 18 లేదా అంతకంటే ఎక్కువ ఉండాలి',
+                tradeError: 'కృపయా కనీసం ఒక వృత్తిని ఎంచుకోండి',
+                languageError: 'కృపయా కనీసం ఒక భాషను ఎంచుకోండి',
+                validPhoneError: 'దయచేసి చెల్లుబాటైన ఫోన్ నంబర్ నమోదు చేయండి'
+            },
+            mr: {
+                formTitle: 'श्रम नोंदणी',
+                nameLabel: 'नाव',
+                ageLabel: 'वय',
+                genderLabel: 'लिंग',
+                tradeLabel: 'व्यापार/व्यवसाय',
+                contactLabel: 'संपर्क क्रमांक',
+                assistantLabel: 'तुम आपल्या सोबत सहायक आणू शकता का?',
+                assistantYesLabel: 'होय',
+                assistantMaybeLabel: 'कदाचित',
+                assistantNoLabel: 'नाही',
+                assistantCountLabel: 'सहायकांची संख्या',
+                verifyOtpLabel: 'OTP पडताळा',
+                languageLabel: 'ज्ञात भाषा',
+                areaLabel: 'उपलब्ध क्षेत्र',
+                wageLabel: 'दैनंदिन मजुरी',
+                workingHoursLabel: 'कार्य तास (प्रति दिन)',
+                registerBtn: 'नोंदणी करा',
+                homeBtn: 'होमला परत या',
+                trades: ['प्लंबर', 'पेंटर', 'बढई', 'माळी', 'विद्युत तांत्रिक', 'राज मिस्त्री', 'वेल्डर', 'ट्रेलर', 'ड्राइव्हर', 'स्वच्छता कर्मचारी', 'सुरक्षा रक्षक', 'घरेलू सहाय्यक', 'रांधणीस'],
+                languages: ['English (अंग्रेजी)', 'Hindi (Hindi)', 'Bengali (बंगाली)', 'Telugu (तेलुगु)', 'Tamil (तमिल)', 'Urdu (उर्दू)', 'Gujarati (गुजराती)', 'Kannada (कन्नड़)', 'Odia (ओडिया)', 'Malayalam (मलयालम)', 'Punjabi (पंजाबी)', 'Assamese (असमिया)'],
+                verifyBtn: 'पडताळा',
+                ageError: 'वय 18 वर्ष किंवा त्यापेक्षा अधिक असावी',
+                tradeError: 'कृपया किमान एक व्यवसाय निवडा',
+                languageError: 'कृपया किमान एक भाषा निवडा',
+                validPhoneError: 'कृपया वैध फोन नंबर प्रविष्ट करा'
+            },
+            ta: {
+                formTitle: 'தொழிலாளர் பதிவு',
+                nameLabel: 'பெயர்',
+                ageLabel: 'வயது',
+                genderLabel: 'பாலினம்',
+                tradeLabel: 'தொழில்/தொழிலே',
+                contactLabel: 'தொடர்பு எண்',
+                assistantLabel: 'உங்களுடன் உதவியாளர் ஒருவரை எடுத்துக்கொள்ள முடியுமா?',
+                assistantYesLabel: 'ஆம்',
+                assistantMaybeLabel: 'இருக்கலாம்',
+                assistantNoLabel: 'இல்லை',
+                assistantCountLabel: 'உதவியாளர்களின் எண்ணிக்கை',
+                verifyOtpLabel: 'OTP சரிபார்க்கவும்',
+                languageLabel: 'அறிந்த மொழிகள்',
+                areaLabel: 'கிடைக்கும் பகுதி',
+                wageLabel: 'தினசரி கூலி',
+                workingHoursLabel: 'வேலை நேரம் (ஒரு நாளுக்கு)',
+                registerBtn: 'பதிவுசெய்யுங்கள்',
+                homeBtn: 'வீட்டிற்குத் திரும்பவும்',
+                trades: ['குழாய்காரர்', 'வர்ணக்காரர்', 'தச்சர்', 'தோட்ட வேலைக்காரன்', 'மின்சாரக் கொட்டகை', 'கட்ட வேலையாள்', 'வெல்டரர்', 'ட்ரெயிலர் ஓட்டுநர்', 'ஓட்டுநர்', 'தூய்மைப் பணியாளர்', 'பாதுகாப்பு பணியாளர்', 'வீட்டுக் கூலிப் பணியாளர்', 'சமையலாளர்'],
+                languages: ['English (ஆங்கிலம்)', 'Hindi (இந்தி)', 'Bengali (வங்காளம்)', 'Telugu (தெலுங்கு)', 'Tamil (தமிழ்)', 'Urdu (உர்து)', 'Gujarati (குஜராத்தி)', 'Kannada (கன்னடம்)', 'Odia (ஒடியா)', 'Malayalam (மலயாளம்)', 'Punjabi (பஞ்சாபி)', 'Assamese (அசாமி)'],
+                verifyBtn: 'சரிபார்க்கவும்',
+                ageError: 'வயது 18 அல்லது அதற்கு மேல் இருக்க வேண்டும்',
+                tradeError: 'தயவுசெய்து குறைந்தபட்சம் ஒரு தொழிலைத் தேர்வுசெய்க',
+                languageError: 'தயவுசெய்து குறைந்தபட்சம் ஒரு மொழியைத் தேர்வுசெய்க',
+                validPhoneError: 'தயவுசெய்து சரியான ஃபோன் எண்ணை உள்ளிடவும்'
+            },
+            ur: {
+                formTitle: 'لیبر رجسٹریشن',
+                nameLabel: 'نام',
+                ageLabel: 'عمر',
+                genderLabel: 'صنف',
+                tradeLabel: 'تجارت/پیشہ',
+                contactLabel: 'رابطہ نمبر',
+                assistantLabel: 'کیا آپ اپنے ساتھ ایک مددگار لا سکتے ہیں?',
+                assistantYesLabel: 'جی ہاں',
+                assistantMaybeLabel: 'شاید',
+                assistantNoLabel: 'نہیں',
+                assistantCountLabel: 'مددگاروں کی تعداد',
+                verifyOtpLabel: 'OTP کی تصدیق کریں',
+                languageLabel: 'معلوم زبانیں',
+                areaLabel: 'دستیاب علاقہ',
+                wageLabel: 'روزانہ اجرت',
+                workingHoursLabel: 'کام کے اوقات (فی دن)',
+                registerBtn: 'رجسٹر کریں',
+                homeBtn: 'گھر واپس جائیں',
+                trades: ['پلمبر', 'پینٹر', 'بڑھئی', 'باغبان', 'الیکٹریشن', 'مستری', 'ویلڈر', 'ٹریلر ڈرائیور', 'ڈرائیور', 'صفائی کنندہ', 'سیکیورٹی گارڈ', 'گھریلو مددگار', 'باورچی'],
+                languages: ['English (انگریزی)', 'Hindi (ہندی)', 'Bengali (بنگالی)', 'Telugu (تیلگو)', 'Tamil (تمل)', 'Urdu (اردو)', 'Gujarati (گجراتی)', 'Kannada (کنڑ)', 'Odia (اوڑیہ)', 'Malayalam (ملیالم)', 'Punjabi (پنجابی)', 'Assamese (اسامی)'],
+                verifyBtn: 'تصدیق کریں',
+                ageError: 'عمر 18 سال یا اس سے زیادہ ہونی چاہیے',
+                tradeError: 'براہ کرم کم از کم ایک پیشہ منتخب کریں',
+                languageError: 'براہ کرم کم از کم ایک زبان منتخب کریں',
+                validPhoneError: 'براہ کرم ایک درست فون نمبر داخل کریں'
+            },
+            gu: {
+                formTitle: 'શ્રમ નોંધણી',
+                nameLabel: 'નામ',
+                ageLabel: 'ઉંમર',
+                genderLabel: 'લિંગ',
+                tradeLabel: 'વ્યાપાર/વ્યવસાય',
+                contactLabel: 'સંપર્ક નંબર',
+                assistantLabel: 'શું તમે તમારા સાથે સહાયક લાવી શકો છો?',
+                assistantYesLabel: 'હાઁ',
+                assistantMaybeLabel: 'શાયદ',
+                assistantNoLabel: 'ના',
+                assistantCountLabel: 'સહાયકોની સંખ્યા',
+                verifyOtpLabel: 'OTP ચકાસો',
+                languageLabel: 'જાણતી ભાષાઓ',
+                areaLabel: 'ઉપલબ્ધ વિસ્તાર',
+                wageLabel: 'દૈનિક વેતન',
+                workingHoursLabel: 'કામના કલાક (પ્રતિ દિવસ)',
+                registerBtn: 'નોંધણી કરો',
+                homeBtn: 'ઘરે પાછા ફરો',
+                trades: ['પ્લંબર', 'પેઇન્ટર', 'સુથાર', 'માલી', 'ઇલેક્ટ્રીશિયન', 'રાજમિસ્ત્રી', 'વેલ્ડર', 'ટ્રેલર', 'ડ્રાઇવર', 'શુદ્ધિકર્તા', 'સુરક્ષા ગાર્ડ', 'ઘરનો મદદગાર', 'રસોઇયો'],
+                languages: ['English (અંગ્રેજી)', 'Hindi (હિંદી)', 'Bengali (બંગાલી)', 'Telugu (તેલુગુ)', 'Tamil (તમિલ)', 'Urdu (ઉર્દુ)', 'Gujarati (ગુજરાતી)', 'Kannada (કન્નડ)', 'Odia (ઓડિયા)', 'Malayalam (મલયાલમ)', 'Punjabi (પંજાબી)', 'Assamese (અસમિયા)'],
+                verifyBtn: 'ચકાસો',
+                ageError: 'ઉંમર 18 વર્ષ અથવા તેથી વધુ હોવી જોઈએ',
+                tradeError: 'કૃપયા ઓછામાં ઓછું એક વ્યવસાય પસંદ કરો',
+                languageError: 'કૃપયા ઓછામાં ઓછું એક ભાષા પસંદ કરો',
+                validPhoneError: 'કૃપયા એક માન્ય ફોન નંબર દાખલ કરો'
+            },
+            kn: {
+                formTitle: 'ಕಾರ್ಮಿಕ ನೋಂದಣೆ',
+                nameLabel: 'ಹೆಸರು',
+                ageLabel: 'ವಯಸ್ಸು',
+                genderLabel: 'ಲಿಂಗ',
+                tradeLabel: 'ವ್ಯಾಪಾರ/ವೃತ್ತಿ',
+                contactLabel: 'ಸಂಪರ್ಕ ಸಂಖ್ಯೆ',
+                assistantLabel: 'ನಿಮ್ಮ ಜೊತೆಗೆ ಸಹಾಯಕನನ್ನು ತರಿಸಲು ಸಾಧ್ಯವೇ?',
+                assistantYesLabel: 'ಹೌದು',
+                assistantMaybeLabel: 'ಬಹುಶಃ',
+                assistantNoLabel: 'ಇಲ್ಲ',
+                assistantCountLabel: 'ಸಹಾಯಕರ ಸಂಖ್ಯೆ',
+                verifyOtpLabel: 'OTP ಪರಿಶೀಲಿಸಿ',
+                languageLabel: 'ತಿಳಿದ ಭಾಷೆಗಳು',
+                areaLabel: 'ಲಭ್ಯವಿರುವ ಪ್ರದೇಶ',
+                wageLabel: 'ದೈನಂದಿನ ವೇತನ',
+                workingHoursLabel: 'ಕಾರ್ಯ ಘಂಟೆ (ಪ್ರತಿದಿನ)',
+                registerBtn: 'ನೋಂದಣೆ',
+                homeBtn: 'ಮನೆಗೆ ಹಿಂತಿರುಗಿ',
+                trades: ['ಪ್ಲಂಬರ್', 'ಪೇಂಟರ್', 'ಸುತ್ತಿಗೆ', 'ಮಾಲಿ', 'ವಿದ್ಯುತ್ಕಾರಿ', 'ರಾಜಮಿಸ್ತ್ರಿ', 'ವೆಲ್ಡರ್', 'ಟ್ರೈಲರ್ ಚಾಲಕ', 'ಚಾಲಕ', 'ಶುದ್ಧಿಕಾರಕ', 'ಭದ್ರತಾ ಪಾಲಕ', 'ಗೃಹಸ್ತ ಸಹಾಯಕ', 'ಅಡಿಗೆ'],
+                languages: ['English (ಆಂಗ್ಲ)', 'Hindi (ಹಿಂದಿ)', 'Bengali (ಬಂಗಾಳಿ)', 'Telugu (ತೆಲುಗು)', 'Tamil (ತಮಿಳು)', 'Urdu (ಉರ್ದು)', 'Gujarati (ಗುಜರಾತಿ)', 'Kannada (ಕನ್ನಡ)', 'Odia (ಓಡಿಯಾ)', 'Malayalam (ಮಲಯಾಳ)', 'Punjabi (ಪಂಜಾಬಿ)', 'Assamese (ಅಸ್ಸಾಮಿ)'],
+                verifyBtn: 'ಪರಿಶೀಲಿಸಿ',
+                ageError: 'ವಯಸ್ಸು 18 ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೆಚ್ಚು ಇರಬೇಕು',
+                tradeError: 'ದಯವಿಟ್ಟು ಕನಿಷ್ಠ ಒಂದು ವೃತ್ತಿ ಆಯ್ಕೆ ಮಾಡಿ',
+                languageError: 'ದಯವಿಟ್ಟು ಕನಿಷ್ಠ ಒಂದು ಭಾಷೆ ಆಯ್ಕೆ ಮಾಡಿ',
+                validPhoneError: 'ದಯವಿಟ್ಟು ಸರಿಯಾದ ಫೋನ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ'
+            },
+            or: {
+                formTitle: 'ଶ୍ରମ ପଞ୍ଜୀକରଣ',
+                nameLabel: 'ନାମ',
+                ageLabel: 'ବୟସ',
+                genderLabel: 'ଲିଙ୍ଗ',
+                tradeLabel: 'ବାଣିଜ୍ଯ/ଧନ୍ଦା',
+                contactLabel: 'ଯୋଗାଯୋଗ ସଂଖ୍ୟା',
+                assistantLabel: 'ଆପଣ ଆପଣଙ୍କ ସହ ଜଣେ ସହାୟକ ଆଣିପାରିବେ?',
+                assistantYesLabel: 'ହଁ',
+                assistantMaybeLabel: 'ବୋଧେ',
+                assistantNoLabel: 'ନା',
+                assistantCountLabel: 'ସହାୟକ ସଂଖ୍ୟା',
+                verifyOtpLabel: 'OTP ଯାଚନ୍ତୁ',
+                languageLabel: 'ଜ୍ଞାତ ଭାଷା',
+                areaLabel: 'ଉପଲବ୍ଧ ଅଞ୍ଚଳ',
+                wageLabel: 'ଦୈନିକ ମଜୁରି',
+                workingHoursLabel: 'କାମର ଘଣ୍ଟା (ପ୍ରତିଦିନ)',
+                registerBtn: 'ପଞ୍ଜୀକୃତ ହୋଇଯାଆନ୍ତୁ',
+                homeBtn: 'ଘରକୁ ଫେରନ୍ତୁ',
+                trades: ['ନଳକାର', 'ରଙ୍ଗକାର', 'ସୁତାର', 'ମାଳୀ', 'ବିଜୁଳି କାର', 'ମିସ୍ତ୍ରୀ', 'ଲୋହକାର', 'ଟ୍ରେଲର ଚାଳକ', 'ଚାଳକ', 'ସଫାଇ କର୍ମୀ', 'ସୁରକ୍ଷା ରକ୍ଷକ', 'ଘରୋଇ ସହାୟକ', 'ରାନ୍ଧୁନୀ'],
+                languages: ['English (ଇଂରାଜୀ)', 'Hindi (ହିନ୍ଦୀ)', 'Bengali (ବାଙ୍ଗଳା)', 'Telugu (ତେଲୁଗୁ)', 'Tamil (ତାମିଲ)', 'Urdu (ଉର୍ଦୁ)', 'Gujarati (ଗୁଜରାତୀ)', 'Kannada (କନ୍ନଡ)', 'Odia (ଓଡ଼ିଆ)', 'Malayalam (ମଲୟାଳମ)', 'Punjabi (ପଂଜାବୀ)', 'Assamese (ଅସମିଆ)'],
+                verifyBtn: 'ଯାଚନ୍ତୁ',
+                ageError: 'ବୟସ 18 ବର୍ଷ ବା ତାହାଠାରୁ ଅଧିକ ଭିତ୍ତିରେ',
+                tradeError: 'ଦୟ କରି ଅତିକମରେ ଗୋଟିଏ ଧନ୍ଦା ନିଷ୍ପତ୍ତି କରନ୍ତୁ',
+                languageError: 'ଦୟ କରି ଅତିକମରେ ଗୋଟିଏ ଭାଷା ନିଷ୍ପତ୍ତି କରନ୍ତୁ',
+                validPhoneError: 'ଦୟ କରି ବୈଧ ଫୋନ୍ ସଂଖ୍ୟା ନିବେଶ କରନ୍ତୁ'
+            },
+            ml: {
+                formTitle: 'തൊഴിലാളി രജിസ്ട്രേഷൻ',
+                nameLabel: 'പേര്',
+                ageLabel: 'പ്രായം',
+                genderLabel: 'ലിംഗം',
+                tradeLabel: 'വ്യാപാരം/തൊഴിൽ',
+                contactLabel: 'ബന്ധപ്പെടാനുള്ള നമ്പർ',
+                assistantLabel: 'നിങ്ങളുടെ കൂടെ ഒരു സഹായകനെ കൊണ്ടുവരാൻ കഴിയുമോ?',
+                assistantYesLabel: 'അതെ',
+                assistantMaybeLabel: 'പക്ഷേ',
+                assistantNoLabel: 'ഇല്ല',
+                assistantCountLabel: 'സഹായകരുടെ എണ്ണം',
+                verifyOtpLabel: 'OTP സ്ഥിരീകരിക്കുക',
+                languageLabel: 'അറിയാവുന്ന ഭാഷകൾ',
+                areaLabel: 'ലഭ്യമായ പ്രദേശം',
+                wageLabel: 'ദൈനിക വേതനം',
+                workingHoursLabel: 'പ്രവർത്തന സമയം (പ്രതിദിനം)',
+                registerBtn: 'രജിസ്റ്റർ ചെയ്യുക',
+                homeBtn: 'വീട്ടിലേക്ക് മടങ്ങുക',
+                trades: ['പ്ലംബർ', 'പെയിന്റർ', 'വിറ്റുകാരൻ', 'തോട്ടപ്പണിക്കാരൻ', 'വൈദ്യുതിക്കാരൻ', 'കൊത്തു വാരൻ', 'വെൽഡറുൻ', 'ട്രെയിലർ ഡ്രൈവർ', 'ഡ്രൈവർ', 'ശുചിത്വ കർമ്മചാരി', 'സുരക്ഷാ സഹായി', 'വീട്ടിലെ കർമ്മചാരി', 'പാചകം'],
+                languages: ['English (ഇംഗ്ലീഷ്)', 'Hindi (ഹിന്ദി)', 'Bengali (ബംഗാളി)', 'Telugu (തെലുഗു)', 'Tamil (തമിഴ്)', 'Urdu (ഉർദു)', 'Gujarati (ഗുജറാതി)', 'Kannada (കന്നഡ)', 'Odia (ഓഡിയ)', 'Malayalam (മലയാളം)', 'Punjabi (പഞ്ജാബി)', 'Assamese (അസ്സാമിസ)'],
+                verifyBtn: 'സ്ഥിരീകരിക്കുക',
+                ageError: 'പ്രായം 18 വയസ്സ് അല്ലെങ്കിൽ അതിൽ കൂടുതൽ ആയിരിക്കണം',
+                tradeError: 'ദയവായി കുറഞ്ഞത് ഒരു തൊഴിൽ തിരഞ്ഞെടുക്കുക',
+                languageError: 'ദയവായി കുറഞ്ഞത് ഒരു ഭാഷ തിരഞ്ഞെടുക്കുക',
+                validPhoneError: 'ദയവായി സാധുവായ ഫോൺ നമ്പർ നൽകുക'
+            },
+            pa: {
+                formTitle: 'ਮਜ਼ਦੂਰ ਰਜਿਸਟ੍ਰੇਸ਼ਨ',
+                nameLabel: 'ਨਾਮ',
+                ageLabel: 'ਉਮਰ',
+                genderLabel: 'ਲਿੰਗ',
+                tradeLabel: 'ਵਪਾਰ/ਪੇਸ਼ਾ',
+                contactLabel: 'ਸੰਪਰਕ ਨਾ.ਬ.',
+                assistantLabel: 'ਕੀ ਤੁਸੀਂ ਆਪਣੇ ਨਾਲ ਸਹਾਇਕ ਲਿਆ ਸਕਦੇ ਹੋ?',
+                assistantYesLabel: 'ਹਾਂ',
+                assistantMaybeLabel: 'ਸ਼ਾਇਦ',
+                assistantNoLabel: 'ਨਹੀਂ',
+                assistantCountLabel: 'ਸਹਾਇਕਾਂ ਦੀ ਗਿਣਤੀ',
+                verifyOtpLabel: 'OTP ਦੀ ਤਸਦੀਕ ਕਰੋ',
+                languageLabel: 'ਜਾਣੀਆਂ ਭਾਸ਼ਾਵਾਂ',
+                areaLabel: 'ਉਪਲਬਧ ਖੇਤਰ',
+                wageLabel: 'ਰੋਜ਼ਾਨਾ ਅਜ਼ਰਤੀ',
+                workingHoursLabel: 'ਕੰਮ ਦੀ ਘੰਟੀ (ਪ੍ਰਤਿ ਦਿਨ)',
+                registerBtn: 'ਰਜਿਸਟਰ ਕਰੋ',
+                homeBtn: 'ਘਰ ਤੋਂ ਪਿੱਛੇ',
+                trades: ['ਪਲੰਬਰ', 'ਪੇਇੰਟਰ', 'ਕਾਰਪੱਤਰ', 'ਮਾਲੀ', 'ਇਲੈਕਟ੍ਰਿਸ਼ੀਅਨ', 'ਰਾਜਮਿਸ਼ਤਰੀ', 'ਵੈਲਡਰ', 'ਟ੍ਰੇਲਰ', 'ਡ੍ਰਾਈਵਰ', 'ਸਾਫ਼ਾਈ ਕਰਮਚਾਰੀ', 'ਸੁਰਖਿਆ ਰਖਵਾਲਾ', 'ਘਰੇਲੂ ਸਹਾਈ', 'ਆਸ਼ੀ'],
+                languages: ['English (ਅੰਗ੍ਰੇਜ਼ੀ)', 'Hindi (ਹਿੰਦੀ)', 'Bengali (ਬੰਗਾਲੀ)', 'Telugu (ਤੇਲੁਗੂ)', 'Tamil (ਤਮਿਲ)', 'Urdu (ਉਰਦੂ)', 'Gujarati (ਗੁਜਰਾਤੀ)', 'Kannada (ਕੰਨੜ)', 'Odia (ਓਡੀਆ)', 'Malayalam (ਮਲਯਾਯਲਮ)', 'Punjabi (ਪੰਜਾਬੀ)', 'Assamese (ਅਸਾਮੀ)'],
+                verifyBtn: 'ਤਸਦੀਕ ਕਰੋ',
+                ageError: 'ਉਮਰ 18 ਸਾਲ ਜਾਂ ਇਸ ਤੋਂ ਵੱਧ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ',
+                tradeError: 'ਕ੍ਰਿਪਾ ਕਰਕੇ ਘੱਟੋ ਘੱਟ ਇੱਕ ਪੇਸ਼ਾ ਚੁਣੋ',
+                languageError: 'ਕ੍ਰਿਪਾ ਕਰਕੇ ਘੱਟੋ ਘੱਟ ਇੱਕ ਭਾਸ਼ਾ ਚੁਣੋ',
+                validPhoneError: 'ਕ੍ਰਿਪਾ ਕਰਕੇ ਸਹੀ ਫੋਨ ਨਾ.ਬ. ਦਾਖਲ ਕਰੋ'
+            },
+            as: {
+                formTitle: 'শ্রম পঞ্জীকরণ',
+                nameLabel: 'নাম',
+                ageLabel: 'বয়স',
+                genderLabel: 'লিঙ্গ',
+                tradeLabel: 'বাণিজ্য/পেশা',
+                contactLabel: 'যোগাযোগ সংখ্যা',
+                assistantLabel: 'আপনি আপোনাৰ সাথে এক জন সহায়ক আনিব পাৰে?',
+                assistantYesLabel: 'হয়',
+                assistantMaybeLabel: 'হয়তো',
+                assistantNoLabel: 'নাই',
+                assistantCountLabel: 'সহায়কৰ সংখ্যা',
+                verifyOtpLabel: 'OTP যাচাই কৰক',
+                languageLabel: 'জানা ভাষাবোৰ',
+                areaLabel: 'উপলব্ধ এলাকা',
+                wageLabel: 'দৈনিক মজুৰি',
+                workingHoursLabel: 'কাজৰ সময় (প্রতিদিন)',
+                registerBtn: 'পঞ্জীকৃত হওক',
+                homeBtn: 'ঘৰলৈ উভতি যাওক',
+                trades: ['নলবিদ', 'ৰঙ্গকৰ', 'খালেবোজ', 'মালী', 'বিদ্যুৎকৰ', 'মাজিক', 'ওৱেলডাৰ', 'ট্ৰেইলাৰ', 'চালক', 'পৰিষ্কাৰক', 'সুৰক্ষা ৰক্ষক', 'ঘৰুৱা সহায়ক', 'ৰান্ধনী'],
+                languages: ['English (ইংৰাজী)', 'Hindi (হিন্দী)', 'Bengali (বাঙ্গালী)', 'Telugu (তেলুগু)', 'Tamil (তামিল)', 'Urdu (উৰ্দু)', 'Gujarati (গুজৰাটী)', 'Kannada (কন্নড়)', 'Odia (অড়িয়া)', 'Malayalam (মালয়ালাম)', 'Punjabi (পঞ্জাবী)', 'Assamese (Assamese)'],
+                verifyBtn: 'যাচাই কৰক',
+                ageError: 'বয়স 18 বছৰ বা তাতোধিক হব লাগে',
+                tradeError: 'দয়া কৰি কমেও এটা পেশা নির্বাচন কৰক',
+                languageError: 'দয়া কৰি কমেও এটা ভাষা নির্বাচন কৰক',
+                validPhoneError: 'দয়া কৰি এটা বৈধ ফোন নম্বৰ প্ৰবেশ কৰক'
+            }
+        };
+
+        function changeLanguage(lang) {
+            localStorage.setItem('preferredLanguage', lang);
+            updatePageLanguage(lang);
+        }
+
+        function updatePageLanguage(lang) {
+            const data = languageData[lang] || languageData.en;
+
+            document.getElementById('formTitle').textContent = data.formTitle;
+            document.getElementById('nameLabel').textContent = data.nameLabel;
+            document.getElementById('ageLabel').textContent = data.ageLabel;
+            document.getElementById('genderLabel').textContent = data.genderLabel;
+            document.getElementById('tradeLabel').textContent = data.tradeLabel;
+            document.getElementById('contactLabel').textContent = data.contactLabel;
+            document.getElementById('assistantLabel').textContent = data.assistantLabel;
+            document.getElementById('assistantYesLabel').textContent = data.assistantYesLabel;
+            document.getElementById('assistantMaybeLabel').textContent = data.assistantMaybeLabel;
+            document.getElementById('assistantNoLabel').textContent = data.assistantNoLabel;
+            document.getElementById('assistantCountLabel').textContent = data.assistantCountLabel;
+            document.getElementById('verifyOtpLabel').textContent = data.verifyOtpLabel;
+            document.getElementById('languageLabel').textContent = data.languageLabel;
+            document.getElementById('areaLabel').textContent = data.areaLabel;
+            document.getElementById('wageLabel').textContent = data.wageLabel;
+            document.getElementById('workingHoursLabel').textContent = data.workingHoursLabel;
+            document.getElementById('registerBtn').textContent = data.registerBtn;
+            document.getElementById('homeBtn').textContent = data.homeBtn;
+            document.getElementById('verifyOtpBtn').textContent = data.verifyBtn;
+
+            const tradeGroup = document.getElementById('tradeGroup');
+            tradeGroup.innerHTML = '';
+            data.trades.forEach((trade) => {
+                const div = document.createElement('div');
+                div.className = 'checkbox-item';
+                div.innerHTML = `<input type="checkbox" class="trade-checkbox" value="${trade}" onchange="checkFormCompletion()"><label>${trade}</label>`;
+                tradeGroup.appendChild(div);
+            });
+
+            const languageGroup = document.getElementById('languageGroup');
+            languageGroup.innerHTML = '';
+            data.languages.forEach((language) => {
+                const div = document.createElement('div');
+                div.className = 'checkbox-item';
+                div.innerHTML = `<input type="checkbox" class="language-checkbox" value="${language}" onchange="checkFormCompletion()"><label>${language}</label>`;
+                languageGroup.appendChild(div);
+            });
+        }
+
+        function toggleAssistantCount() {
+            const canBringAssistant = document.querySelector('input[name="canBringAssistant"]:checked');
+            const assistantCountField = document.getElementById('assistantCountField');
+
+            if (canBringAssistant && (canBringAssistant.value === 'yes' || canBringAssistant.value === 'maybe')) {
+                assistantCountField.style.display = 'block';
+            } else {
+                assistantCountField.style.display = 'none';
+                document.getElementById('assistantCount').value = '';
+            }
+
+            checkFormCompletion();
+        }
+
+        function validateAge() {
+            const age = document.getElementById('age').value;
+            const ageError = document.getElementById('ageError');
+            const lang = localStorage.getItem('preferredLanguage') || 'en';
+            const data = languageData[lang] || languageData.en;
+
+            if (age && age < 18) {
+                ageError.textContent = data.ageError;
+                return false;
+            } else {
+                ageError.textContent = '';
+                return true;
+            }
+        }
+
+        function validateTrades() {
+            const tradeCheckboxes = document.querySelectorAll('.trade-checkbox:checked');
+            const tradeError = document.getElementById('tradeError');
+            const lang = localStorage.getItem('preferredLanguage') || 'en';
+            const data = languageData[lang] || languageData.en;
+
+            if (tradeCheckboxes.length === 0) {
+                tradeError.textContent = data.tradeError;
+                return false;
+            } else {
+                tradeError.textContent = '';
+                return true;
+            }
+        }
+
+        function validateLanguages() {
+            const languageCheckboxes = document.querySelectorAll('.language-checkbox:checked');
+            const languageError = document.getElementById('languageError');
+            const lang = localStorage.getItem('preferredLanguage') || 'en';
+            const data = languageData[lang] || languageData.en;
+
+            if (languageCheckboxes.length === 0) {
+                languageError.textContent = data.languageError;
+                return false;
+            } else {
+                languageError.textContent = '';
+                return true;
+            }
+        }
+
+        function showOtpSection() {
+            const contact = document.getElementById('contact').value.trim();
+            if (!contact || contact.length < 10) { // Basic check for phone number length
+                const lang = localStorage.getItem('preferredLanguage') || 'en';
+                const data = languageData[lang] || languageData.en;
+                alert(data.validPhoneError);
+                return;
+            }
+
+            const otpSection = document.getElementById('otpSection');
+            otpSection.classList.add('active');
+            sendOtp();
+        }
+
+        function sendOtp() {
+            generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+
+            const lang = localStorage.getItem('preferredLanguage') || 'en';
+            const otpStatus = document.getElementById('otpStatus');
+
+            otpStatus.textContent = translations.otpSent[lang];
+            otpStatus.className = 'otp-status';
+
+            document.getElementById('otp').disabled = false;
+            document.getElementById('verifyOtpBtn').disabled = false;
+
+            startOtpTimer();
+            otpSent = true;
+        }
+
+        function startOtpTimer() {
+            let timeLeft = 300; // 5 minutes
+            const timerDisplay = document.getElementById('timerDisplay');
+            const lang = localStorage.getItem('preferredLanguage') || 'en';
+
+            const updateTimer = () => {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerDisplay.innerHTML = ` Expires in: ${minutes}:${seconds.toString().padStart(2, '0')} `;
+
+                if (timeLeft <= 0) {
+                    clearInterval(otpTimer);
+                    document.getElementById('otp').disabled = true;
+                    document.getElementById('verifyOtpBtn').disabled = true;
+                    const otpStatus = document.getElementById('otpStatus');
+                    otpStatus.textContent = translations.otpExpired[lang];
+                    otpStatus.className = 'otp-status otp-error';
+                    otpSent = false;
+                }
+                timeLeft--;
+            };
+
+            clearInterval(otpTimer); // Clear any existing timer
+            otpTimer = setInterval(updateTimer, 1000);
+            updateTimer(); // Call once immediately to show the initial time
+        }
+
+        function verifyOtp() {
+            const enteredOtp = document.getElementById('otp').value;
+            const lang = localStorage.getItem('preferredLanguage') || 'en';
+            const otpStatus = document.getElementById('otpStatus');
+
+            if (enteredOtp === generatedOtp) {
+                otpVerified = true;
+                otpStatus.textContent = translations.otpVerifiedSuccess[lang];
+                otpStatus.className = 'otp-status otp-verified';
+                document.getElementById('otp').disabled = true;
+                document.getElementById('verifyOtpBtn').disabled = true;
+                checkFormCompletion(); // Re-check form completion now that OTP is verified
+                clearInterval(otpTimer);
+                document.getElementById('timerDisplay').innerHTML = '';
+            } else {
+                otpStatus.textContent = translations.otpInvalid[lang];
+                otpStatus.className = 'otp-status otp-error';
+                document.getElementById('otp').value = ''; // Clear the input field
+            }
+        }
+
+        function checkFormCompletion() {
+            const ageValid = validateAge();
+            const tradesValid = validateTrades();
+            const languagesValid = validateLanguages();
+
+            const canBringAssistant = document.querySelector('input[name="canBringAssistant"]:checked');
+            const assistantCountInput = document.getElementById('assistantCount');
+            const assistantCount = assistantCountInput.value;
+            let assistantValid = canBringAssistant !== null;
+
+            if (assistantValid && (canBringAssistant.value === 'yes' || canBringAssistant.value === 'maybe')) {
+                assistantValid = assistantCount !== '' && parseInt(assistantCount, 10) >= 1;
+            }
+
+            const allFieldsFilled =
+                document.getElementById('name').value.trim() !== '' &&
+                document.getElementById('age').value !== '' && // Ensure age is not empty
+                document.getElementById('gender').value !== '' &&
+                document.getElementById('contact').value.trim() !== '' &&
+                document.getElementById('area').value.trim() !== '' &&
+                document.getElementById('wage').value.trim() !== '' &&
+                document.getElementById('workingHours').value.trim() !== '' &&
+                canBringAssistant !== null &&
+                ageValid &&
+                tradesValid &&
+                languagesValid &&
+                assistantValid &&
+                otpVerified; // Ensure OTP is verified
+
+            document.getElementById('registerBtn').disabled = !allFieldsFilled;
+        }
+
+        function submitForm() {
+            const lang = localStorage.getItem('preferredLanguage') || 'en';
+            const successMessages = {
+                en: 'Registration Successful!',
+                hi: 'पंजीकरण सफल!',
+                bn: 'নিবন্ধন সফল!',
+                te: 'నమోదు విజయవంతమైంది!',
+                mr: 'नोंदणी यशस्वी!',
+                ta: 'பதிவு வெற்றிகரமாக உள்ளது!',
+                ur: 'رجسٹریشن کامیاب!',
+                gu: 'નોંધણી સફળ!',
+                kn: 'ನೋಂದಣಿ ಯಶಸ್ವಿಯಾಗಿದೆ!',
+                or: 'ନିବେଦନ ସଫଳ!',
+                ml: 'രജിസ്റ്റ്രേഷൻ വിജയകരമാണ്!',
+                pa: 'ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਸਫਲ!',
+                as: 'নিবন্ধন সফল!'
+            };
+
+            const formData = {
+                name: document.getElementById('name').value,
+                age: document.getElementById('age').value,
+                gender: document.getElementById('gender').value,
+                trades: Array.from(document.querySelectorAll('.trade-checkbox:checked')).map(el => el.value),
+                contact: document.getElementById('contact').value,
+                canBringAssistant: document.querySelector('input[name="canBringAssistant"]:checked')?.value || 'N/A',
+                assistantCount: document.getElementById('assistantCount').value || 'N/A',
+                languages: Array.from(document.querySelectorAll('.language-checkbox:checked')).map(el => el.value),
+                area: document.getElementById('area').value,
+                wage: document.getElementById('wage').value,
+                workingHours: document.getElementById('workingHours').value
+            };
+
+            console.log('Form Data Submitted:', formData);
+            alert(successMessages[lang] || successMessages.en);
+            // window.location.href = 'labour_dashboard.html'; // Uncomment to redirect
+        }
+
+        function startVoiceInput(fieldId) {
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = localStorage.getItem('preferredLanguage') || 'en'; // Set language
+            recognition.start();
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById(fieldId).value = transcript;
+                checkFormCompletion();
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+            };
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem('preferredLanguage') || 'en';
+            const langSelector = document.getElementById('langSelector');
+            if (langSelector) {
+                langSelector.value = savedLang;
+            }
+            updatePageLanguage(savedLang);
+
+            // Event listeners for form fields to enable dynamic completion check
+            const nameInput = document.getElementById('name');
+            nameInput.addEventListener('input', checkFormCompletion);
+
+            const ageInput = document.getElementById('age');
+            ageInput.addEventListener('input', checkFormCompletion);
+            ageInput.addEventListener('change', validateAge); // Also validate on change
+
+            const genderSelect = document.getElementById('gender');
+            genderSelect.addEventListener('change', checkFormCompletion);
+
+            const contactInput = document.getElementById('contact');
+            contactInput.addEventListener('input', () => {
+                checkFormCompletion();
+                // Optionally trigger OTP section if phone number is valid and not already sent/verified
+                if (!otpSent && contactInput.value.trim().length >= 10) {
+                    // showOtpSection(); // Decide if OTP should be sent automatically or on button click
+                }
+            });
+
+            const areaInput = document.getElementById('area');
+            areaInput.addEventListener('input', checkFormCompletion);
+
+            const wageInput = document.getElementById('wage');
+            wageInput.addEventListener('input', checkFormCompletion);
+
+            const workingHoursInput = document.getElementById('workingHours');
+            workingHoursInput.addEventListener('input', checkFormCompletion);
+
+            // OTP related event listeners
+            document.getElementById('contact').addEventListener('change', showOtpSection);
+            document.getElementById('verifyOtpBtn').addEventListener('click', verifyOtp);
+
+            // Initial check for form completion on page load (to disable register button if fields are pre-filled)
+            checkFormCompletion();
+        });
+    </script>
+</body>
+</html>

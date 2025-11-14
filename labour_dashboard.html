@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-en="Labourer Dashboard" data-hi="मजदूर डैशबोर्ड" data-gu="મજૂર ડેશબોર્ડ" data-ta="தொழிலாளி ஡ேச்சுபோர்டு" data-te="కార్మిక డాష్‌బోర్డ్" data-or="ଶ୍ରମିକ ଡ୍ୟାଶବୋର୍ଡ" data-ml="തൊഴിലാളി ഡാഷ്‌ബോർഡ്" data-kn="ಕಾರ್మಿಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್" data-bn="শ্রমিক ড্যাশবোর্ড" data-as="শ্রমিক ড্যাশবোর্ড" data-mr="कामगार डॅशबोर्ड" data-ur="مزدور ڈیش بورڈ" data-pa="ਮਜ਼ਦੂਰ ਡੈਸ਼ਬੋਰਡ">Labourer Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: #FFF8E7; color: #4B3621; }
+    header { background: #FF7F11; color: white; text-align: center; padding: 15px 0; position: relative; }
+    .lang-selector { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+    .lang-selector select { background: #FF7F11; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 14px; transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(0,0,0,0.2); appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 8px center; background-size: 16px; padding-right: 35px; }
+    .lang-selector select:hover { background-color: #6B4226; transform: scale(1.05); }
+    main { padding: 20px; max-width: 1200px; margin: 0 auto; }
+    section { background: #FFF1D6; margin-bottom: 20px; padding: 20px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    h2 { color: #6B4226; margin-bottom: 15px; }
+    .profile-content { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .profile-item { background: white; padding: 10px; border-radius: 8px; }
+    .profile-item b { color: #FF7F11; }
+    .edit-btn { background: #FF7F11; color: white; border: none; border-radius: 8px; padding: 10px 20px; cursor: pointer; margin-top: 15px; font-weight: bold; transition: 0.3s; }
+    .edit-btn:hover { background: #6B4226; }
+    .search-container { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
+    .search-container input { padding: 10px; border-radius: 10px; border: 1px solid #ccc; flex: 1; min-width: 150px; }
+    .search-btn { background: #FF7F11; color: white; border: none; border-radius: 8px; padding: 10px 20px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+    .search-btn:hover { background: #6B4226; }
+    .job-card { background: white; border-radius: 10px; padding: 15px; margin: 10px 0; box-shadow: 0 1px 5px rgba(0,0,0,0.1); }
+    .job-card p { margin: 8px 0; }
+    .job-card b { color: #FF7F11; }
+    .home-btn { display: inline-block; margin: 10px; text-decoration: none; background: #6B4226; color: #fff; padding: 8px 16px; border-radius: 20px; text-align: center; transition: 0.3s; }
+    .home-btn:hover { background: #FF7F11; }
+    
+    /* Modal Styles */
+    .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); }
+    .modal-content { background-color: #FFF1D6; margin: 5% auto; padding: 20px; border-radius: 15px; width: 90%; max-width: 500px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    .close { color: #FF7F11; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+    .close:hover { color: #6B4226; }
+    .modal-content h2 { color: #6B4226; margin-bottom: 15px; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; color: #6B4226; font-weight: bold; margin-bottom: 5px; }
+    .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+    .form-group textarea { resize: vertical; }
+    .modal-btn { background: #FF7F11; color: white; border: none; border-radius: 8px; padding: 10px 20px; cursor: pointer; margin-right: 10px; font-weight: bold; transition: 0.3s; }
+    .modal-btn:hover { background: #6B4226; }
+    .cancel-btn { background: #999; }
+    .cancel-btn:hover { background: #666; }
+  </style>
+</head>
+<body>
+  <!-- Language Selector -->
+  <div class="lang-selector">
+    <select id="langSelector" onchange="setLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="hi">हिंदी</option>
+      <option value="gu">ગુજરાતી</option>
+      <option value="ta">தமிழ்</option>
+      <option value="te">తెలుగు</option>
+      <option value="or">ଓଡ଼ିଆ</option>
+      <option value="ml">മലയാളം</option>
+      <option value="kn">ಕನ್ನಡ</option>
+      <option value="bn">বাংলা</option>
+      <option value="as">অসমীয়া</option>
+      <option value="mr">मराठी</option>
+      <option value="ur">اردو</option>
+      <option value="pa">ਪੰਜਾਬੀ</option>
+    </select>
+  </div>
+
+  <header>
+    <h1 data-en="Welcome, Labourer!" data-hi="स्वागत है, मजदूर!" data-gu="સ્વાગત છે, મજૂર!" data-ta="வரவேற்கிறோம், தொழிலாளி!" data-te="స్వాగతం, కార్మికుడు!" data-or="ସ୍ୱାଗତ, କର୍ମଚାରୀ!" data-ml="സ്വാഗതം, തൊഴിലാളി!" data-kn="ಸ್ವಾಗತ, ಕಾರ್ಮಿಕ!" data-bn="স্বাগতম, শ্রমিক!" data-as="স্বাগতম, শ্রমিক!" data-mr="स्वागत आहे, कामगार!" data-ur="خوش آمدید، مزدور!" data-pa="ਜੀ ਆਇਆਂ ਨੂੰ, ਮਜ਼ਦੂਰ!">Welcome, Labourer!</h1>
+    <a href="index1.html" class="home-btn" data-en="Home" data-hi="होम" data-gu="હોમ" data-ta="வீடு" data-te="హోమ్" data-or="ଘର" data-ml="വീട്" data-kn="ಮನೆ" data-bn="বাড়ি" data-as="ঘৰ" data-mr="होम" data-ur="گھر" data-pa="ਘਰ">Home</a>
+  </header>
+
+  <main>
+    <!-- Labourer Profile -->
+    <section id="labourProfile">
+      <h2 data-en="Your Profile" data-hi="आपकी प्रोफ़ाइल" data-gu="તમારી પ્રોફાઇલ" data-ta="உங்கள் சுயவிவரம்" data-te="మీ ప్రొఫైల్" data-or="ଆପଣଙ୍କର ପ୍ରୋଫାଇଲ୍" data-ml="നിങ്ങളുടെ പ്രൊഫൈൽ" data-kn="ನಿಮ್ಮ ಪ್ರೊಫೈಲ್" data-bn="আপনার প্রোফাইল" data-as="আপোনাৰ প্ৰ'ফাইল" data-mr="तुमचे प्रोफाइल" data-ur="آپ کا پروفائل" data-pa="ਤੁਹਾਡਾ ਪ੍ਰੋਫਾਈਲ">Your Profile</h2>
+      <div class="profile-content" id="profileContent">
+        <!-- Profile data will be loaded here -->
+      </div>
+      <button class="edit-btn" onclick="openEditModal()" data-en="Edit Profile" data-hi="प्रोफ़ाइल संपादित करें" data-gu="પ્રોફાઇલ સંપાદિત કરો" data-ta="சுயவிவரத்தை திருத்து" data-te="ప్రొఫైల్‌ను సవరించండి" data-or="ପ୍ରୋଫାଇଲ୍ ସମ୍ପାଦନ କରନ୍ତୁ" data-ml="പ്രൊഫൈൽ തിരുത്തുക" data-kn="ಪ್ರೊಫೈಲ್ ಸಂಪಾದಿಸಿ" data-bn="প্রোফাইল সম্পাদনা করুন" data-as="প্ৰফাইল সম্পাদনা কৰক" data-mr="प्रोफाइल संपादित करा" data-ur="پروفائل میں ترمیم کریں" data-pa="ਪ੍ਰੋਫਾਈਲ ਸੰਪਾਦਿਤ ਕਰੋ">Edit Profile</button>
+    </section>
+
+    <!-- Job Search Section -->
+    <section>
+      <h2 data-en="Available Jobs" data-hi="उपलब्ध कार्य" data-gu="ઉપલબ્ધ નોકરીઓ" data-ta="கிடைக்கும் வேலைகள்" data-te="అందుబాటులో ఉన్న ఉద్యోగాలు" data-or="ଉପଲବ୍ଧ ଚାକିରି" data-ml="ലഭ്യമായ ജോലികൾ" data-kn="ಲಭ್ಯವಿರುವ ಉದ್ಯೋಗಗಳು" data-bn="উপলব্ধ চাকরি" data-as="উপলব্ধ চাকৰি" data-mr="उपलब्ध नोकऱ्या" data-ur="دستیاب ملازمتیں" data-pa="ਉਪਲਬਧ ਨੌਕਰੀਆਂ">Available Jobs</h2>
+      <div class="search-container">
+        <input type="text" id="searchLocation" data-placeholder-en="Search by location" data-placeholder-hi="स्थान से खोजें" data-placeholder-gu="સ્થાન દ્વારા શોધો" data-placeholder-ta="இடம் மூலம் தேடு" data-placeholder-te="స్థానం ద్వారా శోధించండి" data-placeholder-or="ଅବସ୍ଥାନ ଅନୁସାରେ ଖୋଜନ୍ତୁ" data-placeholder-ml="സ്ഥാനം അനുസരിച്ച് തിരയുക" data-placeholder-kn="ಸ್ಥಳದಿಂದ ಹುಡುಕಿ" data-placeholder-bn="অবস্থান অনুসারে খুঁজুন" data-placeholder-as="ঠাই অনুসৰি সন্ধান কৰক" data-placeholder-mr="स्थानानुसार शोधा" data-placeholder-ur="مقام کے لحاظ سے تلاش کریں" data-placeholder-pa="ਸਥਾਨ ਦੁਆਰਾ ਖੋਜੋ" placeholder="Search by location">
+        <input type="text" id="searchTrade" data-placeholder-en="Search by trade" data-placeholder-hi="पेशा से खोजें" data-placeholder-gu="વ્યવસાય દ્વારા શોધો" data-placeholder-ta="தொழில் மூலம் தேடு" data-placeholder-te="వృత్తి ద్వారా శోధించండి" data-placeholder-or="ବୃତ୍ତି ଅନୁସାରେ ଖୋଜନ୍ତୁ" data-placeholder-ml="തൊഴിൽ അനുസരിച്ച് തിരയുക" data-placeholder-kn="ವೃತ್ತಿಯಿಂದ ಹುಡುಕಿ" data-placeholder-bn="পেশা অনুসারে খুঁজুন" data-placeholder-as="পেচা অনুসৰি সন্ধান কৰক" data-placeholder-mr="व्यवसायानुसार शोधा" data-placeholder-ur="پیشے کے لحاظ سے تلاش کریں" data-placeholder-pa="ਪੇਸ਼ਾ ਦੁਆਰਾ ਖੋਜੋ" placeholder="Search by trade">
+        <input type="text" id="searchLanguage" data-placeholder-en="Search by language known" data-placeholder-hi="ज्ञात भाषा से खोजें" data-placeholder-gu="જાણીતી ભાષા દ્વારા શોધો" data-placeholder-ta="தெரிந்த மொழி மூலம் தேடு" data-placeholder-te="తెలిసిన భాష ద్వారా శోధించండి" data-placeholder-or="ଜାଣିବା ଭାଷା ଅନୁସାରେ ଖୋଜନ୍ତୁ" data-placeholder-ml="അറിയപ്പെടുന്ന ഭാഷ അനുസരിച്ച് തിരയുക" data-placeholder-kn="ತಿಳಿದಿರುವ ಭಾಷೆಯಿಂದ ಹುಡುಕಿ" data-placeholder-bn="জানা ভাষা অনুসারে খুঁজুন" data-placeholder-as="জনা ভাষা অনুসৰি সন্ধান কৰক" data-placeholder-mr="ज्ञात भाषा अनुसार शोधा" data-placeholder-ur="معلوم زبان کے لحاظ سے تلاش کریں" data-placeholder-pa="ਜਾਣੀ ਭਾਸ਼ਾ ਦੁਆਰਾ ਖੋਜੋ" placeholder="Search by language known">
+        <input type="number" id="searchWage" data-placeholder-en="Max wage ₹" data-placeholder-hi="अधिकतम मजदूरी ₹" data-placeholder-gu="મહત્તમ વેતન ₹" data-placeholder-ta="அதிகபட្ষ ஊதியம் ₹" data-placeholder-te="గరిష్ట వేతనం ₹" data-placeholder-or="ସର୍ବାଧିକ ମଜୁରୀ ₹" data-placeholder-ml="പരമാവധി വേതനം ₹" data-placeholder-kn="ಗರಿಷ್ಠ ವೇತನ ₹" data-placeholder-bn="সর্বোচ্চ মজুরি ₹" data-placeholder-as="সৰ্বোচ্চ मजुৰী ₹" data-placeholder-mr="कमाल मजुરी ₹" data-placeholder-ur="زیادہ سے زیادہ اجرت ₹" data-placeholder-pa="ਵੱਧ ਤੋਂ ਵੱਧ ਤਨਖ਼ਾਹ ₹" placeholder="Max wage ₹">
+        <button class="search-btn" onclick="filterJobs()" data-en="Search" data-hi="खोजें" data-gu="શોધો" data-ta="தேடு" data-te="శోధించండి" data-or="ଖୋଜନ୍ତୁ" data-ml="തിരയുക" data-kn="ಹುಡುಕಿ" data-bn="খুঁজুন" data-as="সন্ধান কৰক" data-mr="शोधा" data-ur="تلاش کریں" data-pa="ਖੋਜੋ">Search</button>
+      </div>
+      <div class="job-list" id="jobList"></div>
+    </section>
+  </main>
+
+  <!-- Edit Profile Modal -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeEditModal()">&times;</span>
+      <h2 data-en="Edit Profile" data-hi="प्रोफ़ाइ संपादित करें" data-gu="પ્રોફાઇલ સંપાદિત કરો" data-ta="சுயவிவரத்தை திருத்து" data-te="ప్రొఫైల్‌ను సవరించండి" data-or="ପ୍ରୋଫାଇଲ୍ ସମ୍ପାଦନ କରନ୍ତୁ" data-ml="പ്രൊഫൈൽ തിരുത്തുക" data-kn="ಪ್ರೊಫೈಲ್ ಸಂಪಾದಿಸಿ" data-bn="প্রোফাইল সম্পাদনা করুন" data-as="প্ৰফাইল সম্পাদনা কৰক" data-mr="प्रोफाइल संपादित करा" data-ur="پروفائل میں ترمیم کریں" data-pa="ਪ੍ਰੋਫਾਈਲ ਸੰਪਾਦਿਤ ਕਰੋ">Edit Profile</h2>
+      <form id="editForm">
+        <div class="form-group">
+          <label data-en="Name" data-hi="नाम" data-gu="નામ" data-ta="பெயர்" data-te="పేరు" data-or="ନାମ" data-ml="പേര്" data-kn="ಹೆಸರು" data-bn="নাম" data-as="নাম" data-mr="नाव" data-ur="نام" data-pa="ਨਾਮ">Name</label>
+          <input type="text" id="editName" required>
+        </div>
+        <div class="form-group">
+          <label data-en="Age" data-hi="आयु" data-gu="ઉમર" data-ta="வயது" data-te="వయస్సు" data-or="ବୟସ" data-ml="പ്രായം" data-kn="ವಯಸ್ಸು" data-bn="বয়স" data-as="বয়স" data-mr="वय" data-ur="عمر" data-pa="ਉਮਰ">Age</label>
+          <input type="number" id="editAge" required>
+        </div>
+        <div class="form-group">
+          <label data-en="Contact Number" data-hi="संपर्क नंबर" data-gu="સંપર્ક નંબર" data-ta="தொடர்பு எண்" data-te="సంపర్క నంబర్" data-or="ସଂପର୍କ ନଂବର" data-ml="ബന്ധപ്പെടാനുള്ള നമ്പർ" data-kn="ಸಂಪರ್ಕ ಸಂಖ್ಯೆ" data-bn="যোগাযোগ নম্বর" data-as="যোগাযোগ নম্বৰ" data-mr="संपर्क क्रमांक" data-ur="رابطہ نمبر" data-pa="ਸੰਪਰਕ ਨੰਬਰ">Contact Number</label>
+          <input type="text" id="editContact" required>
+        </div>
+        <div class="form-group">
+          <label data-en="Gender" data-hi="लिंग" data-gu="જાતિ" data-ta="பாலினம்" data-te="లింగం" data-or="ଲିଙ୍ଗ" data-ml="ലിംഗം" data-kn="ಲಿಂಗ" data-bn="লিঙ্গ" data-as="লিংগ" data-mr="लिंग" data-ur="جنس" data-pa="ਲਿੰਗ">Gender</label>
+          <input type="text" id="editGender" placeholder="e.g., Male/Female/Other">
+        </div>
+        <div class="form-group">
+          <button type="button" class="modal-btn" onclick="saveEditProfile()" data-en="Save" data-hi="सहेजें" data-gu="સંરક્ષિત કરો" data-ta="சேமிக்கவும்" data-te="సేవ్ చేయండి" data-or="ସଂରକ୍ଷଣ କରନ୍ତୁ" data-ml="സംരക്ഷിക്കുക" data-kn="ಉಳಿಸಿ" data-bn="সংরক্ষণ করুন" data-as="সংৰক্ষণ কৰক" data-mr="जतन करा" data-ur="محفوظ کریں" data-pa="ਸੰਭਾਲੋ">Save</button>
+          <button type="button" class="modal-btn cancel-btn" onclick="closeEditModal()" data-en="Cancel" data-hi="रद्द करें" data-gu="રદ કરો" data-ta="ரద்து செய்" data-te="రద్దు చేయండి" data-or="ବାତିଲ କରନ୍ତୁ" data-ml="റദ്ദാക്കുക" data-kn="ರದ್ದುಮಾಡಿ" data-bn="বাতিল করুন" data-as="বাতিল কৰক" data-mr="रद्द करा" data-ur="منسوخ کریں" data-pa="ਰੱਦ ਕਰੋ">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        "Your Profile": "Your Profile",
+        "Name": "Name",
+        "Age": "Age",
+        "Contact Number": "Contact Number",
+        "Gender": "Gender",
+        "Trade": "Trade",
+        "Wage": "Wage",
+        "Languages": "Languages Known",
+        "Available Area": "Available Area",
+        "Can Bring Assistants": "Can Bring Assistants",
+        "Yes": "Yes",
+        "No": "No",
+        "Edit Profile": "Edit Profile",
+        "Available Jobs": "Available Jobs",
+        "Search by location": "Search by location",
+        "Search by trade": "Search by trade",
+        "Search by language known": "Search by language known",
+        "Max wage ₹": "Max wage ₹",
+        "Search": "Search",
+        "Company / Hirer Name": "Company / Hirer Name",
+        "Contact": "Contact",
+        "Purpose": "Purpose",
+        "Save": "Save",
+        "Cancel": "Cancel"
+      },
+      hi: {
+        "Your Profile": "आपकी प्रोफ़ाइल",
+        "Name": "नाम",
+        "Age": "आयु",
+        "Contact Number": "संपर्क नंबर",
+        "Gender": "लिंग",
+        "Trade": "पेशा",
+        "Wage": "मजदूरी",
+        "Languages": "ज्ञात भाषाएं",
+        "Available Area": "उपलब्ध क्षेत्र",
+        "Can Bring Assistants": "सहायक ला सकते हैं",
+        "Yes": "हाँ",
+        "No": "नहीं",
+        "Edit Profile": "प्रोफ़ाइल संपादित करें",
+        "Available Jobs": "उपलब्ध कार्य",
+        "Search by location": "स्थान से खोजें",
+        "Search by trade": "पेशा से खोजें",
+        "Search by language known": "ज्ञात भाषा से खोजें",
+        "Max wage ₹": "अधिकतम मजदूरी ₹",
+        "Search": "खोजें",
+        "Company / Hirer Name": "कंपनी/काम देने वाले का नाम",
+        "Contact": "संपर्क",
+        "Purpose": "उद्देश्य",
+        "Save": "सहेजें",
+        "Cancel": "रद्द करें"
+      },
+      gu: {
+        "Your Profile": "તમારી પ્રોફાઇલ",
+        "Name": "નામ",
+        "Age": "ઉમર",
+        "Contact Number": "સંપર્ક નંબર",
+        "Gender": "જાતિ",
+        "Trade": "વ્યવસાય",
+        "Wage": "વેતન",
+        "Languages": "જાણીતી ભાષાઓ",
+        "Available Area": "ઉપલબ્ધ વિસ્તાર",
+        "Can Bring Assistants": "સહાયક લાવી શકો છો",
+        "Yes": "હા",
+        "No": "ના",
+        "Edit Profile": "પ્રોફાઇલ સંપાદિત કરો",
+        "Available Jobs": "ઉપલબ્ધ નોકરીઓ",
+        "Search by location": "સ્થાન દ્વારા શોધો",
+        "Search by trade": "વ્યવસાય દ્વારા શોધો",
+        "Search by language known": "જાણીતી ભાષા દ્વારા શોધો",
+        "Max wage ₹": "મહત્તમ વેતન ₹",
+        "Search": "શોધો",
+        "Company / Hirer Name": "કંપની/નોકરી આપનાર નું નામ",
+        "Contact": "સંપર્ક",
+        "Purpose": "હેતુ",
+        "Save": "સંરક્ષિત કરો",
+        "Cancel": "રદ કરો"
+      },
+      ta: {
+        "Your Profile": "உங்கள் சுயவிவரம்",
+        "Name": "பெயர்",
+        "Age": "வயது",
+        "Contact Number": "தொடர்பு எண்",
+        "Gender": "பாலினம்",
+        "Trade": "தொழில்",
+        "Wage": "ஊதியம்",
+        "Languages": "தெரிந்த மொழிகள்",
+        "Available Area": "கிடைக்கும் பகுதி",
+        "Can Bring Assistants": "உதவியாளர்களை கொணர முடியும்",
+        "Yes": "ஆம்",
+        "No": "இல்லை",
+        "Edit Profile": "சுயவிவரத்தை திருத்து",
+        "Available Jobs": "கிடைக்கும் வேலைகள்",
+        "Search by location": "இடம் மூலம் தேடு",
+        "Search by trade": "தொழில் மூலம் தேடு",
+        "Search by language known": "தெரிந்த மொழி மூலம் தேடு",
+        "Max wage ₹": "அதிகபட்ச ஊதியம் ₹",
+        "Search": "தேடு",
+        "Company / Hirer Name": "கம்பெனி/வேலை கொடுப்பவரின் பெயர்",
+        "Contact": "தொடர்பு",
+        "Purpose": "நோக்கம்",
+        "Save": "சேமிக்கவும்",
+        "Cancel": "ரద்து செய்"
+      },
+      te: {
+        "Your Profile": "మీ ప్రొఫైల్",
+        "Name": "పేరు",
+        "Age": "వయస్సు",
+        "Contact Number": "సంపర్క నంబర్",
+        "Gender": "లింగం",
+        "Trade": "వృత్తి",
+        "Wage": "వేతనం",
+        "Languages": "తెలిసిన భాషలు",
+        "Available Area": "లభ్యమైన ప్రాంతం",
+        "Can Bring Assistants": "సహాయకులను తీసుకురవచ్చు",
+        "Yes": "అవును",
+        "No": "నం",
+        "Edit Profile": "ప్రొఫైల్‌ను సవరించండి",
+        "Available Jobs": "అందుబాటులో ఉన్న ఉద్యోగాలు",
+        "Search by location": "స్థానం ద్వారా శోధించండి",
+        "Search by trade": "వృత్తి ద్వారా శోధించండి",
+        "Search by language known": "తెలిసిన భాష ద్వారా శోధించండి",
+        "Max wage ₹": "గరిష్ట వేతనం ₹",
+        "Search": "శోధించండి",
+        "Company / Hirer Name": "కంపెనీ/కిరాయిదారు పేరు",
+        "Contact": "సంపర్క",
+        "Purpose": "ఉద్దేశ్యం",
+        "Save": "సేవ్ చేయండి",
+        "Cancel": "రద్దు చేయండి"
+      },
+      or: {
+        "Your Profile": "ଆପଣଙ୍କର ପ୍ରୋଫାଇଲ୍",
+        "Name": "ନାମ",
+        "Age": "ବୟସ",
+        "Contact Number": "ସଂପର୍କ ନଂବର",
+        "Gender": "ଲିଙ୍ଗ",
+        "Trade": "ବୃତ୍ତି",
+        "Wage": "ମଜୁରୀ",
+        "Languages": "ଜାଣିବା ଭାଷା",
+        "Available Area": "ଉପଲବ୍ଧ ଅଞ୍ଚଳ",
+        "Can Bring Assistants": "ସହାୟକ ଆଣି ପାରିବେ",
+        "Yes": "ହଁ",
+        "No": "ନୀ",
+        "Edit Profile": "ପ୍ରୋଫାଇଲ୍ ସମ୍ପାଦନ କରନ୍ତୁ",
+        "Available Jobs": "ଉପଲବ୍ଧ ଚାକିରି",
+        "Search by location": "ଅବସ୍ଥାନ ଅନୁସାରେ ଖୋଜନ୍ତୁ",
+        "Search by trade": "ବୃତ୍ତି ଅନୁସାରେ ଖୋଜନ୍ତୁ",
+        "Search by language known": "ଜାଣିବା ଭାଷା ଅନୁସାରେ ଖୋଜନ୍ତୁ",
+        "Max wage ₹": "ସର୍ବାଧିକ ମଜୁରୀ ₹",
+        "Search": "ଖୋଜନ୍ତୁ",
+        "Company / Hirer Name": "କମ୍ପାନୀ/ନିଯୋଗକର୍ତ୍ତାଙ୍କ ନାମ",
+        "Contact": "ସଂପର୍କ",
+        "Purpose": "ଉଦ୍ଦେଶ୍ୟ",
+        "Save": "ସଂରକ୍ଷଣ କରନ୍ତୁ",
+        "Cancel": "ବାତିଲ କରନ୍ତୁ"
+      },
+      ml: {
+        "Your Profile": "നിങ്ങളുടെ പ്രൊഫൈൽ",
+        "Name": "പേര്",
+        "Age": "പ്രായം",
+        "Contact Number": "ബന്ധപ്പെടാനുള്ള നമ്പർ",
+        "Gender": "ലിംഗം",
+        "Trade": "തൊഴിൽ",
+        "Wage": "വേതനം",
+        "Languages": "അറിയപ്പെടുന്ന ഭാഷകൾ",
+        "Available Area": "ലഭ്യമായ പ്രദേശം",
+        "Can Bring Assistants": "സഹായികൾ കൊണ്ടുവരാൻ കഴിയും",
+        "Yes": "അതെ",
+        "No": "ഇല്ല",
+        "Edit Profile": "പ്രൊഫൈൽ തിരുത്തുക",
+        "Available Jobs": "ലഭ്യമായ ജോലികൾ",
+        "Search by location": "സ്ഥാനം അനുസരിച്ച് തിരയുക",
+        "Search by trade": "തൊഴിൽ അനുസരിച്ച് തിരയുക",
+        "Search by language known": "അറിയപ്പെടുന്ന ഭാഷ അനുസരിച്ച് തിരയുക",
+        "Max wage ₹": "പരമാവധി വേതനം ₹",
+        "Search": "തിരയുക",
+        "Company / Hirer Name": "കമ്പനി/നിയോഗിതന്റെ പേര്",
+        "Contact": "ബന്ധപ്പെടുക",
+        "Purpose": "ഉദ്ദേശ്യം",
+        "Save": "സംരക്ഷിക്കുക",
+        "Cancel": "റദ്ദാക്കുക"
+      },
+      kn: {
+        "Your Profile": "ನಿಮ್ಮ ಪ್ರೊಫೈಲ್",
+        "Name": "ಹೆಸರು",
+        "Age": "ವಯಸ್ಸು",
+        "Contact Number": "ಸಂಪರ್ಕ ಸಂಖ್ಯೆ",
+        "Gender": "ಲಿಂಗ",
+        "Trade": "ವೃತ್ತಿ",
+        "Wage": "ವೇತನ",
+        "Languages": "ತಿಳಿದಿರುವ ಭಾಷೆಗಳು",
+        "Available Area": "ಲಭ್ಯವಿರುವ ಪ್ರದೇಶ",
+        "Can Bring Assistants": "ಸಹಾಯಕರನ್ನು ತರಬಹುದು",
+        "Yes": "ಹೌದು",
+        "No": "ಇಲ್ಲ",
+        "Edit Profile": "ಪ್ರೊಫೈಲ್ ಸಂಪಾದಿಸಿ",
+        "Available Jobs": "ಲಭ್ಯವಿರುವ ಉದ್ಯೋಗಗಳು",
+        "Search by location": "ಸ್ಥಳದಿಂದ ಹುಡುಕಿ",
+        "Search by trade": "ವೃತ್ತಿಯಿಂದ ಹುಡುಕಿ",
+        "Search by language known": "ತಿಳಿದಿರುವ ಭಾಷೆಯಿಂದ ಹುಡುಕಿ",
+        "Max wage ₹": "ಗರಿಷ್ಠ ವೇತನ ₹",
+        "Search": "ಹುಡುಕಿ",
+        "Company / Hirer Name": "ಕಂಪನಿ/ನೇಮಕದಾರನ ಹೆಸರು",
+        "Contact": "ಸಂಪರ್ಕ",
+        "Purpose": "ಉದ್ದೇಶ",
+        "Save": "ಉಳಿಸಿ",
+        "Cancel": "ರದ್ದುಮಾಡಿ"
+      },
+      bn: {
+        "Your Profile": "আপনার প্রোফাইল",
+        "Name": "নাম",
+        "Age": "বয়স",
+        "Contact Number": "যোগাযোগ নম্বর",
+        "Gender": "লিঙ্গ",
+        "Trade": "পেশা",
+        "Wage": "মজুরি",
+        "Languages": "জানা ভাষা",
+        "Available Area": "উপলব্ধ এলাকা",
+        "Can Bring Assistants": "সহায়ক আনতে পারে",
+        "Yes": "হ্যাঁ",
+        "No": "না",
+        "Edit Profile": "প্রোফাইল সম্পাদনা করুন",
+        "Available Jobs": "উপলব্ধ চাকরি",
+        "Search by location": "অবস্থান অনুসারে খুঁজুন",
+        "Search by trade": "পেশা অনুসারে খুঁজুন",
+        "Search by language known": "জানা ভাষা অনুসারে খুঁজুন",
+        "Max wage ₹": "সর্বোচ্চ মজুরি ₹",
+        "Search": "খুঁজুন",
+        "Company / Hirer Name": "কোম্পানি/নিয়োগকর্তার নাম",
+        "Contact": "যোগাযোগ",
+        "Purpose": "উদ্দেশ্য",
+        "Save": "সংরক্ষণ করুন",
+        "Cancel": "বাতিল করুন"
+      },
+      as: {
+        "Your Profile": "আপোনাৰ প্ৰ'ফাইল",
+        "Name": "নাম",
+        "Age": "বয়স",
+        "Contact Number": "যোগাযোগ নম্বৰ",
+        "Gender": "লিংগ",
+        "Trade": "পেচা",
+        "Wage": "मजुৰী",
+        "Languages": "জনা ভাষা",
+        "Available Area": "উপলব্ধ ঠাই",
+        "Can Bring Assistants": "সহায়ক আনিব পাৰ",
+        "Yes": "হ",
+        "No": "নহয়",
+        "Edit Profile": "প্ৰফাইল সম্পাদনা কৰক",
+        "Available Jobs": "উপলব্ধ চাকৰি",
+        "Search by location": "ঠাই অনুসৰি সন্ধান কৰক",
+        "Search by trade": "পেচা অনুসৰি সন্ধান কৰক",
+        "Search by language known": "জনা ভাষা অনুসৰি সন্ধান কৰক",
+        "Max wage ₹": "সৰ্বোচ্চ мজुৰী ₹",
+        "Search": "সন্ধান কৰক",
+        "Company / Hirer Name": "কোম্পানি/কাম দিওঁতাৰ নাম",
+        "Contact": "যোগাযোগ",
+        "Purpose": "উদ্দেশ্য",
+        "Save": "সংৰক্ষণ কৰক",
+        "Cancel": "বাতিল কৰক"
+      },
+      mr: {
+        "Your Profile": "तुमचे प्रोफाइल",
+        "Name": "नाव",
+        "Age": "वय",
+        "Contact Number": "संपर्क क्रमांक",
+        "Gender": "लिंग",
+        "Trade": "व्यवसाय",
+        "Wage": "मजुरी",
+        "Languages": "ज्ञात भाषा",
+        "Available Area": "उपलब्ध क्षेत्र",
+        "Can Bring Assistants": "सहायक आणू शकतो",
+        "Yes": "हो",
+        "No": "नाही",
+        "Edit Profile": "प्रोफाइल संपादित करा",
+        "Available Jobs": "उपलब्ध नोकऱ्या",
+        "Search by location": "स्थानानुसार शोधा",
+        "Search by trade": "व्यवसायानुसार शोधा",
+        "Search by language known": "ज्ञात भाषा अनुसार शोधा",
+        "Max wage ₹": "कमाल मजुरी ₹",
+        "Search": "शोधा",
+        "Company / Hirer Name": "कंपनी/काम देणाऱ्याचे नाव",
+        "Contact": "संपर्क",
+        "Purpose": "उद्देश्य",
+        "Save": "जतन करा",
+        "Cancel": "रद्द करा"
+      },
+      ur: {
+        "Your Profile": "آپ کا پروفائل",
+        "Name": "نام",
+        "Age": "عمر",
+        "Contact Number": "رابطہ نمبر",
+        "Gender": "جنس",
+        "Trade": "پیشہ",
+        "Wage": "اجرت",
+        "Languages": "معلوم زبان",
+        "Available Area": "دستیاب علاقہ",
+        "Can Bring Assistants": "مددگار لا سکتے ہیں",
+        "Yes": "جی",
+        "No": "نہیں",
+        "Edit Profile": "پروفائل میں ترمیم کریں",
+        "Available Jobs": "دستیاب ملازمتیں",
+        "Search by location": "مقام کے لحاظ سے تلاش کریں",
+        "Search by trade": "پیشے کے لحاظ سے تلاش کریں",
+        "Search by language known": "معلوم زبان کے لحاظ سے تلاش کریں",
+        "Max wage ₹": "زیادہ سے زیادہ اجرت ₹",
+        "Search": "تلاش کریں",
+        "Company / Hirer Name": "کمپنی/کام دینے والے کا نام",
+        "Contact": "رابطہ",
+        "Purpose": "مقصد",
+        "Save": "محفوظ کریں",
+        "Cancel": "منسوخ کریں"
+      },
+      pa: {
+        "Your Profile": "ਤੁਹਾਡਾ ਪ੍ਰੋਫਾਈਲ",
+        "Name": "ਨਾਮ",
+        "Age": "ਉਮਰ",
+        "Contact Number": "ਸੰਪਰਕ ਨੰਬਰ",
+        "Gender": "ਲਿੰਗ",
+        "Trade": "ਪੇਸ਼ਾ",
+        "Wage": "ਤਨਖ਼ਾਹ",
+        "Languages": "ਜਾਣੀ ਭਾਸ਼ਾ",
+        "Available Area": "ਉਪਲਬਧ ਖੇਤਰ",
+        "Can Bring Assistants": "ਸਹਾਇਤਾ ਲਿਆ ਸਕਦਾ ਹੈ",
+        "Yes": "ਹਾਂ",
+        "No": "ਨਹੀਂ",
+        "Edit Profile": "ਪ੍ਰੋਫਾਈਲ ਸੰਪਾਦਿਤ ਕਰੋ",
+        "Available Jobs": "ਉਪਲਬਧ ਨੌਕਰੀਆਂ",
+        "Search by location": "ਸਥਾਨ ਦੁਆਰਾ ਖੋਜੋ",
+        "Search by trade": "ਪੇਸ਼ਾ ਦੁਆਰਾ ਖੋਜੋ",
+        "Search by language known": "ਜਾਣੀ ਭਾਸ਼ਾ ਦੁਆਰਾ ਖੋਜੋ",
+        "Max wage ₹": "ਵੱਧ ਤੋਂ ਵੱਧ ਤਨਖ਼ਾਹ ₹",
+        "Search": "ਖੋਜੋ",
+        "Company / Hirer Name": "ਕੰਪਨੀ/ਕਰਮ ਦੇਣ ਵਾਲਿਆਂ ਦਾ ਨਾਂ",
+        "Contact": "ਸੰਪਰਕ",
+        "Purpose": "ਉਦੇਸ਼",
+        "Save": "ਸੰਭਾਲੋ",
+        "Cancel": "ਰੱਦ ਕਰੋ"
+      }
+    };
+
+    let currentLanguage = localStorage.getItem('preferredLanguage') || 'en';
+
+    function loadWorkerProfile() {
+      const workerData = JSON.parse(localStorage.getItem('workerData')) || {};
+      const profileContent = document.getElementById('profileContent');
+      
+      if (!workerData.name) {
+        profileContent.innerHTML = '<p data-en="No profile data found" data-hi="कोई प्रोफाइल डेटा नहीं मिला">No profile data found</p>';
+        return;
+      }
+
+      profileContent.innerHTML = `
+        <div class="profile-item"><b>${getTranslation("Name")}:</b> <span>${workerData.name || '-'}</span></div>
+        <div class="profile-item"><b>${getTranslation("Age")}:</b> <span>${workerData.age || '-'}</span></div>
+        <div class="profile-item"><b>${getTranslation("Contact Number")}:</b> <span>${workerData.contact || '-'}</span></div>
+        <div class="profile-item"><b>${getTranslation("Gender")}:</b> <span>${workerData.gender || '-'}</span></div>
+        <div class="profile-item"><b>${getTranslation("Trade")}:</b> <span>${workerData.trades ? workerData.trades.join(', ') : '-'}</span></div>
+        <div class="profile-item"><b>${getTranslation("Wage")}:</b> <span>${workerData.wages ? workerData.wages.join(', ') : '-'}</span></div>
+        <div class="profile-item"><b>${getTranslation("Languages")}:</b> <span>${workerData.languages ? workerData.languages.join(', ') : '-'}</span></div>
+        <div class="profile-item"><b>${getTranslation("Available Area")}:</b> <span>${workerData.areas ? workerData.areas.join(', ') : '-'}</span></div>
+        <div class="profile-item"><b>${getTranslation("Can Bring Assistants")}:</b> <span>${workerData.canBringAssistants ? getTranslation("Yes") : getTranslation("No")}</span></div>
+      `;
+    }
+
+    function getTranslation(key) {
+      return translations[currentLanguage]?.[key] || translations['en'][key] || key;
+    }
+
+    function setLanguage(lang) {
+      currentLanguage = lang;
+      localStorage.setItem('preferredLanguage', lang);
+      updateLanguageUI();
+      loadWorkerProfile();
+      displayJobs();
+    }
+
+    function updateLanguageUI() {
+      document.querySelectorAll('[data-en]').forEach(el => {
+        const key = el.getAttribute('data-en');
+        const translation = getTranslation(key);
+        if (el.tagName === 'OPTION' || el.tagName === 'INPUT' || el.tagName === 'BUTTON' || el.tagName === 'LABEL') {
+          if (el.hasAttribute('placeholder')) {
+            el.placeholder = el.getAttribute(`data-placeholder-${currentLanguage}`) || el.getAttribute('data-placeholder-en') || el.placeholder;
+          } else {
+            el.textContent = translation;
+          }
+        } else {
+          el.textContent = translation;
+        }
+      });
+    }
+
+    function displayJobs(filteredJobs = null) {
+      const allHires = JSON.parse(localStorage.getItem('allHires')) || [];
+      
+      if (allHires.length === 0) {
+        const sampleJobs = [
+          {
+            companyName: "BuildRight Construction",
+            trades: ["Mason", "Carpenter"],
+            areas: ["Mumbai", "Thane"],
+            maxWage: 500,
+            contact: "9876543210",
+            languages: ["Hindi", "English", "Marathi"],
+            purpose: "personal"
+          },
+          {
+            companyName: "ABC Manufacturing",
+            trades: ["Electrician", "Welder"],
+            areas: ["Delhi", "Gurgaon"],
+            maxWage: 600,
+            contact: "9123456789",
+            languages: ["Hindi", "English", "Punjabi"],
+            purpose: "company"
+          },
+          {
+            companyName: "Home Services Ltd",
+            trades: ["Plumber", "Painter"],
+            areas: ["Bangalore", "Whitefield"],
+            maxWage: 400,
+            contact: "8765432109",
+            languages: ["Kannada", "English", "Tamil"],
+            purpose: "personal"
+          },
+          {
+            companyName: "Tech Solutions India",
+            trades: ["Carpenter"],
+            areas: ["Hyderabad", "HITEC City"],
+            maxWage: 550,
+            contact: "7654321098",
+            languages: ["Telugu", "English", "Hindi"],
+            purpose: "company"
+          },
+          {
+            companyName: "Quick Repairs",
+            trades: ["Electrician"],
+            areas: ["Kolkata", "Salt Lake"],
+            maxWage: 450,
+            contact: "6543210987",
+            languages: ["Bengali", "English", "Hindi"],
+            purpose: "personal"
+          },
+          {
+            companyName: "City Maintenance",
+            trades: ["Mason", "Plumber"],
+            areas: ["Chennai", "OMR"],
+            maxWage: 520,
+            contact: "5432109876",
+            languages: ["Tamil", "English", "Hindi"],
+            purpose: "company"
+          },
+          {
+            companyName: "GreenBuild Construction",
+            trades: ["Mason", "Painter", "Carpenter"],
+            areas: ["Ahmedabad", "Iscon"],
+            maxWage: 480,
+            contact: "4321098765",
+            languages: ["Gujarati", "English", "Hindi"],
+            purpose: "personal"
+          },
+          {
+            companyName: "Premium Services",
+            trades: ["Welder", "Electrician"],
+            areas: ["Pune", "Kalyani Nagar"],
+            maxWage: 580,
+            contact: "3210987654",
+            languages: ["Marathi", "English", "Hindi"],
+            purpose: "company"
+          }
+        ];
+        localStorage.setItem('allHires', JSON.stringify(sampleJobs));
+      }
+
+      const allHiresData = JSON.parse(localStorage.getItem('allHires')) || [];
+      const jobList = document.getElementById("jobList");
+      
+      let jobsToDisplay = allHiresData.map(hire => ({
+        ...hire,
+        name: hire.companyName,
+        trade: hire.trades ? hire.trades.join(', ') : '-',
+        area: hire.areas ? hire.areas.join(', ') : '-',
+        wage: hire.maxWage || '-',
+        contact: hire.contact || '-',
+        languages: hire.languages || [],
+        purpose: hire.purpose || '-'
+      }));
+
+      if (filteredJobs) {
+        jobsToDisplay = filteredJobs;
+      }
+
+      jobList.innerHTML = '';
+      
+      if (jobsToDisplay.length === 0) {
+        jobList.innerHTML = `<p>${getTranslation("Available Jobs")}: ${getTranslation("No")} jobs available</p>`;
+        return;
+      }
+
+      jobsToDisplay.forEach(job => {
+        const card = document.createElement("div");
+        card.classList.add("job-card");
+        card.innerHTML = `
+          <p><b>${getTranslation("Company / Hirer Name")}:</b> ${job.name}</p>
+          <p><b>${getTranslation("Trade")}:</b> ${job.trade}</p>
+          <p><b>${getTranslation("Available Area")}:</b> ${job.area}</p>
+          <p><b>${getTranslation("Languages")}:</b> ${job.languages.join(', ') || '-'}</p>
+          <p><b>${getTranslation("Wage")}:</b> ₹${job.wage}</p>
+          <p><b>${getTranslation("Purpose")}:</b> ${job.purpose}</p>
+          <p><b>${getTranslation("Contact")}:</b> ${job.contact}</p>
+        `;
+        jobList.appendChild(card);
+      });
+    }
+
+    function filterJobs() {
+      const location = document.getElementById("searchLocation").value.toLowerCase();
+      const trade = document.getElementById("searchTrade").value.toLowerCase();
+      const language = document.getElementById("searchLanguage").value.toLowerCase();
+      const maxWage = parseInt(document.getElementById("searchWage").value);
+
+      const allHires = JSON.parse(localStorage.getItem('allHires')) || [];
+      
+      const filtered = allHires.filter(hire => {
+        const hireArea = hire.areas ? hire.areas.join(', ').toLowerCase() : '';
+        const hireTrade = hire.trades ? hire.trades.join(', ').toLowerCase() : '';
+        const hireLanguages = hire.languages ? hire.languages.join(', ').toLowerCase() : '';
+        const hireWage = hire.maxWage || 0;
+
+        return (!location || hireArea.includes(location)) &&
+               (!trade || hireTrade.includes(trade)) &&
+               (!language || hireLanguages.includes(language)) &&
+               (!maxWage || hireWage >= maxWage);
+      }).map(hire => ({
+        ...hire,
+        name: hire.companyName,
+        trade: hire.trades ? hire.trades.join(', ') : '-',
+        area: hire.areas ? hire.areas.join(', ') : '-',
+        wage: hire.maxWage || '-',
+        contact: hire.contact || '-',
+        languages: hire.languages || [],
+        purpose: hire.purpose || '-'
+      }));
+
+      displayJobs(filtered);
+    }
+
+    function openEditModal() {
+      const workerData = JSON.parse(localStorage.getItem('workerData')) || {};
+      document.getElementById('editName').value = workerData.name || '';
+      document.getElementById('editAge').value = workerData.age || '';
+      document.getElementById('editContact').value = workerData.contact || '';
+      document.getElementById('editGender').value = workerData.gender || '';
+      document.getElementById('editModal').style.display = 'block';
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').style.display = 'none';
+    }
+
+    function saveEditProfile() {
+      const workerData = JSON.parse(localStorage.getItem('workerData')) || {};
+      workerData.name = document.getElementById('editName').value;
+      workerData.age = document.getElementById('editAge').value;
+      workerData.contact = document.getElementById('editContact').value;
+      workerData.gender = document.getElementById('editGender').value;
+      
+      localStorage.setItem('workerData', JSON.stringify(workerData));
+      closeEditModal();
+      loadWorkerProfile();
+      alert(getTranslation("Profile updated successfully!"));
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const savedLang = localStorage.getItem('preferredLanguage') || 'en';
+      document.getElementById('langSelector').value = savedLang;
+      currentLanguage = savedLang;
+      
+      loadWorkerProfile();
+      displayJobs();
+      updateLanguageUI();
+    });
+
+    window.onclick = (event) => {
+      const modal = document.getElementById('editModal');
+      if (event.target == modal) {
+        modal.style.display = "none";
+      }
+    };
+  </script>
+</body>
+</html>

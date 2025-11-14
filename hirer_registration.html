@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hirer Registration | कामसेतु</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { font-family: 'Poppins', sans-serif; background:#FFF8E7; color:#4B3621; display:flex; justify-content:center; align-items:center; min-height:100vh; }
+    .form-container { background:#FFF1D6; padding:40px; border-radius:20px; box-shadow:0 4px 15px rgba(0,0,0,0.1); width:400px; max-height:90vh; overflow-y:auto; }
+    h1 { text-align:center; margin-bottom:20px; color:#6B4226; }
+    label { display:block; margin-top:15px; font-weight:500; }
+    .input-group { display:flex; align-items:center; margin-top:5px; }
+    input { flex:1; padding:10px; border-radius:10px; border:1px solid #ccc; }
+    select { flex:1; padding:10px; border-radius:10px; border:1px solid #ccc; background-color:#fff; }
+    button { margin-top:20px; width:100%; padding:12px; background:#FF7F11; color:white; font-weight:bold; border:none; border-radius:30px; cursor:pointer; transition:0.3s; }
+    button:hover { background:#6B4226; }
+    button:disabled { background:#ccc; cursor:not-allowed; }
+    .mic-btn { margin-left:5px; cursor:pointer; font-size:18px; }
+    .home-btn { display:block; margin:20px auto 0 auto; text-decoration:none; background:#6B4226; color:#fff; padding:10px 20px; border-radius:20px; text-align:center; }
+    .home-btn:hover { background:#FF7F11; }
+    .lang-selector { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+    .lang-selector select { background: #FF7F11; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 14px; transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(0,0,0,0.2); appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 8px center; background-size: 16px; padding-right: 35px; }
+    .lang-selector select:hover { background-color: #6B4226; transform: scale(1.05); }
+    .checkbox-group { margin-top:8px; background:#FFF8E7; padding:10px; border-radius:10px; }
+    .checkbox-item { display:flex; align-items:center; margin:8px 0; }
+    .checkbox-item input[type="checkbox"] { margin-right:10px; width:18px; height:18px; cursor:pointer; }
+    .checkbox-item label { margin:0; display:inline; font-weight:400; }
+    .otp-section { background:#FFE5CC; padding:12px; border-radius:10px; margin-top:10px; }
+    .otp-timer { font-size:12px; color:#FF7F11; font-weight:bold; margin-top:5px; }
+    .error-message { color:#d32f2f; font-size:12px; margin-top:3px; }
+    .success-message { color:#4CAF50; font-size:12px; margin-top:3px; }
+  </style>
+</head>
+<body>
+  <!-- Language Selector -->
+  <div class="lang-selector">
+    <select id="langSelector" onchange="setLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="hi">हिंदी (Hindi)</option>
+      <option value="bn">বাংলা (Bengali)</option>
+      <option value="te">తెలుగు (Telugu)</option>
+      <option value="ta">தமிழ் (Tamil)</option>
+      <option value="ur">اردو (Urdu)</option>
+      <option value="gu">ગુજરાતી (Gujarati)</option>
+      <option value="kn">ಕನ್ನಡ (Kannada)</option>
+      <option value="or">ଓଡ଼ିଆ (Odia)</option>
+      <option value="ml">മലയാളം (Malayalam)</option>
+      <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+      <option value="as">অসমীয়া (Assamese)</option>
+    </select>
+  </div>
+
+  <div class="form-container">
+    <h1 data-en="Hirer Registration" data-hi="काम देने वाले पंजीकरण" data-bn="নিয়োগকর্তা নিবন্ধন" data-te="నియామక నమోదు" data-ta="அமர்த்துபவர் பதிவு" data-ur="ملازم دینے والا رجسٹریشن" data-gu="ભાડે રાખનાર નોંધણી" data-kn="ನೇಮಕಗಾರ ನೋಂದಣಿ" data-or="ଭାଡା ଦେଉଥିବା ନିବେଦନ" data-ml="കൂലിനൽകുന്നവൻ രജിസ്റ്റ്രേഷൻ" data-pa="ਕਿਰਾਏ 'ਤੇ ਲੈਣ ਵਾਲਾ ਰਜਿਸਟਰੇਸ਼ਨ" data-as="ভাড়াত লোৱা নিবন্ধন">Hirer Registration</h1>
+    <form id="hirerForm">
+      <label data-en="Name" data-hi="नाम" data-bn="নাম" data-te="పేరు" data-ta="பெயர்" data-ur="نام" data-gu="નામ" data-kn="ಹೆಸರು" data-or="ନାମ" data-ml="പേര്" data-pa="ਨਾਮ" data-as="নাম">Name</label>
+      <div class="input-group">
+        <input type="text" id="name" data-placeholder-en="Enter your name" data-placeholder-hi="नाम दर्ज करें" data-placeholder-bn="আপনার নাম লিখুন" data-placeholder-te="మీ పేరు నమోదు చేయండి" data-placeholder-ta="உங்கள் பெயரை உள்ளிடவும்" data-placeholder-ur="اپنا نام درج کریں" data-placeholder-gu="તમારું નામ દાખલ કરો" data-placeholder-kn="ನಿಮ್ಮ ಹೆಸರನ್ನು ನમೂದಿಸಿ" data-placeholder-or="ଆପଣଙ୍କର ନାମ ପ୍ରବେଶ କରନ୍ତୁ" data-placeholder-ml="നിങ്ങളുടെ പേര് നൽകുക" data-placeholder-pa="ਆਪਣਾ ਨਾਮ ਦਰਜ ਕਰੋ" data-placeholder-as="আপোনাৰ নাম লিখক" placeholder="Enter your name" required>
+        <span class="mic-btn" onclick="startRecognition('name')">🎤</span>
+      </div>
+
+      <!-- Changed "Company / Organization" to "Purpose of Hiring" with dropdown options -->
+      <label data-en="Purpose of Hiring" data-hi="काम देने का उद्देश्य" data-bn="নিয়োগের উদ্দেশ্য" data-te="నియామక ఉద్దేశ్యం" data-ta="அமர்த்துவதின் நோக்கம்" data-ur="ملازم لگانے کا مقصد" data-gu="ભાડે રાખવાનો હેતુ" data-kn="ನೇಮಕದ ಉದ್ದೇಶ" data-or="ନିଯୋଗ ଉଦ୍ଦେଶ୍ୟ" data-ml="ജോലിയെടുക്കലിന്റെ ഉദ്ദേശ്യം" data-pa="ਕਿਰਾਏ 'ਤੇ ਲੈਣ ਦਾ ਉਦੇਸ਼" data-as="নিয়োগৰ উদ্দেশ্য">Purpose of Hiring</label>
+      <select id="purpose" required style="margin-top: 5px;">
+        <option value="">Select an option</option>
+        <option value="company" data-en="Company" data-hi="कंपनी" data-bn="কোম্পানি" data-te="కంపెనీ" data-ta="நிறுவனம்" data-ur="کمپنی" data-gu="કંપની" data-kn="ಕಂಪನಿ" data-or="କମ୍ପାନୀ" data-ml="കമ്പനി" data-pa="ਕੰਪਨੀ" data-as="কোম্পানী">Company</option>
+        <option value="organisation" data-en="Organisation" data-hi="संगठन" data-bn="সংগঠন" data-te="సంస్థ" data-ta="அமைப்பு" data-ur="تنظیم" data-gu="સંસ્થા" data-kn="ಸಂಸ್ಥೆ" data-or="ସଂଗଠନ" data-ml="സംഘടന" data-pa="ਸੰਗਠਨ" data-as="সংগঠন">Organisation</option>
+        <option value="personal" data-en="Personal" data-hi="व्यक्तिगत" data-bn="ব্যক্তিগત" data-te="వ్యక్తిగత" data-ta="வ్యక్తిగత" data-ur="ذاتی" data-gu="વ્યક્તિગત" data-kn="ವ್ಯಕ್ತಿಗತ" data-or="ବ୍ୟକ୍ତିଗତ" data-ml="വ്യക്തിഗത" data-pa="ਨਿੱਜੀ" data-as="ব্যক্তিগત">Personal</option>
+      </select>
+
+      <label data-en="Contact Number" data-hi="संपर्क नंबर" data-bn="যোগাযোগ নম্বর" data-te="సంప్రదించండి" data-ta="தொடர்பு எண்" data-ur="رابطہ نمبر" data-gu="સંપર્ક નંબર" data-kn="ಸಂಪರ್ಕ ಸಂಖ್ಯೆ" data-or="ଯୋଗାଯୋଗ ନମ୍ବର" data-ml="ബന്ധപ്പെടാനുള്ള നമ്പർ" data-pa="ਸੰਪਰਕ ਨੰਬਰ" data-as="যোগাযোগ নম্বর">Contact Number</label>
+      <div class="input-group">
+        <input type="text" id="contact" data-placeholder-en="Phone number" data-placeholder-hi="फ़ोन नंबर" data-placeholder-bn="ফোন নম্বর" data-placeholder-te="ఫోన్ నంబర్" data-placeholder-ta="தொலைபேசி எண்" data-placeholder-ur="فون نمبر" data-placeholder-gu="ફોન નંબર" data-placeholder-kn="ಫೋನ್ ಸಂಖ್ಯೆ" data-placeholder-or="ଫୋନ୍ ନମ୍ବର" data-placeholder-ml="ഫോൺ നമ്പർ" data-placeholder-pa="ਫੋਨ ਨੰਬਰ" data-placeholder-as="ফোন নম্বৰ" placeholder="Phone number" required>
+        <span class="mic-btn" onclick="startRecognition('contact')">🎤</span>
+      </div>
+
+      <!-- Added OTP Verification Section -->
+      <div class="otp-section">
+        <label data-en="OTP Verification" data-hi="ओटीपी सत्यापन" data-bn="ওটিপি যাচাইকরণ" data-te="OTP ధృవీకరణ" data-ta="OTP சரிபார்ப்பு" data-ur="OTP تصدیق" data-gu="OTP ચકાસણી" data-kn="OTP ಪರಿಶೋಧನೆ" data-or="OTP ପରୀକ୍ଷା" data-ml="OTP സ്ഥിരീകരണം" data-pa="OTP ਪ੍ਰਮਾਣਿਤ ਕਰੋ" data-as="OTP যাচাইকরণ">OTP Verification</label>
+        
+        <button type="button" id="sendOtpBtn" onclick="sendOTP()" data-en="Send OTP" data-hi="ओटीपी भेजें" data-bn="ওটিপি পাঠান" data-te="OTP పంపండి" data-ta="OTP அனுப்பவும்" data-ur="OTP بھیجیں" data-gu="OTP મોકલો" data-kn="OTP ಕಳುಹಿಸಿ" data-or="OTP ପଠାନ୍ତୁ" data-ml="OTP അയയ്‌ക്കുക" data-pa="OTP ਭੇਜੋ" data-as="OTP পাঠাওক" style="margin-top:5px; margin-bottom:5px; background:#6B4226;">Send OTP</button>
+        
+        <input type="text" id="otp" data-placeholder-en="Enter OTP" data-placeholder-hi="ओटीपी दर्ज करें" data-placeholder-bn="ওটিপি প্রবেশ করুন" data-placeholder-te="OTP ఇవ్వండి" data-placeholder-ta="OTP உள்ளிடவும்" data-placeholder-ur="OTP درج کریں" data-placeholder-gu="OTP દાખલ કરો" data-placeholder-kn="OTP ನಮೂದಿಸಿ" data-placeholder-or="OTP ପ୍ରବେଶ କରନ୍ତୁ" data-placeholder-ml="OTP നൽകുക" data-placeholder-pa="OTP ਦਰਜ ਕਰੋ" data-placeholder-as="OTP লিখক" placeholder="Enter OTP" disabled>
+        
+        <div class="otp-timer" id="otpTimer"></div>
+        <div id="otpMessage"></div>
+      </div>
+
+      <label data-en="Work Required" data-hi="आवश्यक कार्य" data-bn="প্রয়োজনীয় কাজ" data-te="అవసరమైన పని" data-ta="தேவையான வேலை" data-ur="مطلوب کام" data-gu="જરૂરી કામ" data-kn="ಅಗತ್ಯವಿರುವ ಕೆಲಸ" data-or="ଆବଶ୍ୟକ କାମ" data-ml="ആവശ്യമായ ജോലി" data-pa="ਲੋੜੀਂਦਾ ਕੰਮ" data-as="প্ৰয়োজনীয় কাম">Work Required</label>
+      <div class="input-group">
+        <input type="text" id="work" data-placeholder-en="Type of work" data-placeholder-hi="कार्य प्रकार" data-placeholder-bn="কাজের ধরন" data-placeholder-te="పని రకం" data-placeholder-ta="வேலை வகை" data-placeholder-ur="کام کی قسم" data-placeholder-gu="કામનો પ્રકાર" data-placeholder-kn="ಕೆಲಸದ ಪ್ರಕಾರ" data-placeholder-or="କାମର ପ୍ରକାର" data-placeholder-ml="ജോലിയുടെ തരം" data-placeholder-pa="ਕੰਮ ਦੀ ਕਿਸਮ" data-placeholder-as="କାમ୰ ପ୍ରକାର" placeholder="Type of work" required>
+        <span class="mic-btn" onclick="startRecognition('work')">🎤</span>
+      </div>
+
+      <label data-en="Location" data-hi="स्थान" data-bn="অবস্থান" data-te="స్థానం" data-ta="இடம்" data-ur="مقام" data-gu="સ્થાન" data-kn="ಸ್ಥಳ" data-or="ଅବସ୍ଥାନ" data-ml="സ്ഥാനം" data-pa="ਸਥਾਨ" data-as="ঠাই">Location</label>
+      <div class="input-group">
+        <input type="text" id="location" data-placeholder-en="City / Area" data-placeholder-hi="शहर / क्षेत्र" data-placeholder-bn="শহর / এলাকা" data-placeholder-te="నగరం / ప్రాంతం" data-placeholder-ta="நகரம் / பகுதி" data-placeholder-ur="شہر / علاقہ" data-placeholder-gu="શહેર / વિસ્તાર" data-placeholder-kn="ನಗರ / ಪ್ರದೇಶ" data-placeholder-or="ସହର / କ୍ଷେତ୍ର" data-placeholder-ml="നഗരം / പ്രദേശം" data-placeholder-pa="ਸ਼ਹਿਰ / ਖੇਤਰ" data-placeholder-as="নগৰ / ঠাই" placeholder="City / Area" required>
+        <span class="mic-btn" onclick="startRecognition('location')">🎤</span>
+      </div>
+
+      <!-- Added Number of Workers Required field -->
+      <label data-en="Number of Workers Required" data-hi="आवश्यक श्रमिकों की संख्या" data-bn="প্রয়োজনীয় শ্রমিকদের সংখ্যা" data-te="అవసరమైన కార్మికుల సంఖ్య" data-ta="தேவையான தொழிலாளிகளின் எண்ணிக்கை" data-ur="ضروری مزدوروں کی تعداد" data-gu="આવશ્યક કામદારોની સંખ્યા" data-kn="ಬೇಕಾಗುವ ಕಾರ್મಿಕರ ಸಂಖ್ಯೆ" data-or="ଆବଶ୍ୟକ ଶ୍ରମିକଙ୍କ ସଂଖ୍ୟା" data-ml="ആവശ്യമായ തൊഴിലാളികളുടെ എണ്ണം" data-pa="ਲੋੜੀਂਦੇ ਮਜ਼ਦੂਰਾਂ ਦੀ ਸੰਖ੍ਯਾ" data-as="প্রয়োজনীয় শ্রমিকদের সংখ্যা">Number of Workers Required</label>
+      <div class="input-group">
+        <input type="number" id="workersRequired" data-placeholder-en="Number of workers" data-placeholder-hi="श्रमिकों की संख्या" data-placeholder-bn="কর্মীদের সংখ্যা" data-placeholder-te="కార్మికుల సంఖ్య" data-placeholder-ta="தொழிலாளிகளின் எண்ணிக்கை" data-placeholder-ur="مزدوروں کی تعداد" data-placeholder-gu="કામદારોની સંખ્યા" data-placeholder-kn="ಕಾರ್મಿಕರ ಸಂಖ್ಯೆ" data-placeholder-or="ଶ୍ରମିକଙ୍କ ସଂଖ୍ୟା" data-placeholder-ml="തൊഴിലാളികളുടെ എണ്ണം" data-placeholder-pa="ਮਜ਼ਦੂਰਾਂ ਦੀ ਸੰਖ੍ਯਾ" data-placeholder-as="কর্মীদের সংখ্যা" placeholder="Number of workers" min="1" required>
+      </div>
+
+      <label data-en="Languages Known" data-hi="ज्ञात भाषाएँ" data-bn="পরিচিত ভাষা" data-te="తెలిసిన భాషలు" data-ta="தெரிந்த மொழிகள்" data-ur="معلوم زبانیں" data-gu="જાણીતી ભાષાઓ" data-kn="ತಿಳಿದಿರುವ ಭಾಷೆಗಳು" data-or="ଜାଣିଥିବା ଭାଷା" data-ml="അറിയാവുന്ന ഭാഷകൾ" data-pa="ਜਾਣੀ ਜਾਂਦੀ ਭਾਸ਼ਾਵਾਂ" data-as="জনা ভাষাসমূহ">Languages Known</label>
+      <div class="checkbox-group" id="languagesGroup">
+        <div class="checkbox-item">
+          <input type="checkbox" id="lang_en" name="languages" value="en">
+          <label for="lang_en">English</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="lang_hi" name="languages" value="hi">
+          <label for="lang_hi">हिंदी (Hindi)</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="lang_bn" name="languages" value="bn">
+          <label for="lang_bn">বাংলা (Bengali)</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="lang_te" name="languages" value="te">
+          <label for="lang_te">తెలుగు (Telugu)</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="lang_ta" name="languages" value="ta">
+          <label for="lang_ta">தமிழ் (Tamil)</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="lang_ur" name="languages" value="ur">
+          <label for="lang_ur">اردو (Urdu)</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="lang_gu" name="languages" value="gu">
+          <label for="lang_gu">ગુજરાતી (Gujarati)</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="lang_kn" name="languages" value="kn">
+          <label for="lang_kn">ಕನ್ನಡ (Kannada)</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="lang_or" name="languages" value="or">
+          <label for="lang_or">ଓଡ଼ିଆ (Odia)</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="lang_ml" name="languages" value="ml">
+          <label for="lang_ml">മലയാളം (Malayalam)</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="lang_pa" name="languages" value="pa">
+          <label for="lang_pa">ਪੰਜਾਬੀ (Punjabi)</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="lang_as" name="languages" value="as">
+          <label for="lang_as">অসমীয়া (Assamese)</label>
+        </div>
+      </div>
+
+      <button type="submit" id="registerBtn" data-en="Register" data-hi="रजिस्टर करें" data-bn="নিবন্ধন করুন" data-te="నమోదు చేయండి" data-ta="பதிவு செய்யுங்கள்" data-ur="رجسٹر کریں" data-gu="નોંધણી કરો" data-kn="ನೋಂದಣಿ ಮಾಡಿ" data-or="ନିବେଦନ କରନ୍ତୁ" data-ml="രജിസ്റ്റർ ചെയ്യുക" data-pa="ਰਜਿਸਟਰ ਕਰੋ" data-as="নিবন্ধন কৰক" disabled>Register</button>
+    </form>
+
+    <a href="index1.html" class="home-btn" data-en="Back to Home" data-hi="होम पर जाएँ" data-bn="বাড়িতে ফিরুন" data-te="హోమ్‌కు తిరిగి వెళ్లండి" data-ta="வீட்டிற்கு திரும்ப" data-ur="گھر واپس" data-gu="હોમ પર પાછા જાઓ" data-kn="ಮನೆಗೆ ಹಿಂದಿರುಗಿ" data-or="ଘରକୁ ଫେରନ୍ତୁ" data-ml="വീട്ടിലേക്ക് തിരികെ" data-pa="ਘਰ ਵਾਪਸ" data-as="ঘৰলৈ উভতি যাওক">Back to Home</a>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    let otpGenerated = '';
+    let otpTimer = null;
+    let otpExpired = false;
+
+    function sendOTP() {
+      const contact = document.getElementById('contact').value;
+      
+      if (!contact || contact.length < 10) {
+        showOTPMessage('Please enter a valid phone number', 'error');
+        return;
+      }
+
+      // Generate 6-digit OTP
+      otpGenerated = Math.floor(100000 + Math.random() * 900000).toString();
+      
+      // Show OTP in demo (in production, send via SMS)
+      alert(`Your OTP is: ${otpGenerated}`);
+      
+      // Enable OTP input field
+      document.getElementById('otp').disabled = false;
+      document.getElementById('sendOtpBtn').disabled = true;
+      
+      showOTPMessage('OTP sent to your phone number', 'success');
+      
+      // Start 5-minute timer
+      startOTPTimer();
+    }
+
+    function startOTPTimer() {
+      let timeLeft = 300; // 5 minutes in seconds
+      otpExpired = false;
+
+      clearInterval(otpTimer);
+      otpTimer = setInterval(() => {
+        timeLeft--;
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        
+        document.getElementById('otpTimer').textContent = `OTP expires in: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        
+        if (timeLeft <= 0) {
+          clearInterval(otpTimer);
+          otpExpired = true;
+          document.getElementById('otp').disabled = true;
+          document.getElementById('sendOtpBtn').disabled = false;
+          showOTPMessage('OTP expired. Please request a new one.', 'error');
+        }
+      }, 1000);
+    }
+
+    function showOTPMessage(message, type) {
+      const messageDiv = document.getElementById('otpMessage');
+      messageDiv.textContent = message;
+      messageDiv.className = type === 'success' ? 'success-message' : 'error-message';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedLang = localStorage.getItem('preferredLanguage') || 'en';
+      const langSelector = document.getElementById('langSelector');
+      if (langSelector) {
+        langSelector.value = savedLang;
+      }
+
+      // Form submit validation
+      document.getElementById('hirerForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const lang = localStorage.getItem('preferredLanguage') || 'en';
+        
+        // Check OTP verification
+        if (!otpGenerated || document.getElementById('otp').value !== otpGenerated) {
+          const errorMessages = {
+            en: 'Please verify OTP first!',
+            hi: 'पहले OTP सत्यापित करें!',
+            bn: 'প্রথমে OTP যাচাই করুন!',
+            te: 'ముందుగా OTP ధృవీకరణ చేయండి!',
+            ta: 'முதலில் OTP சரிபார்க்கவும்!',
+            ur: 'پہلے OTP کی تصدیق کریں!',
+            gu: 'પહેલા OTP ચકાસો!',
+            kn: 'ಮೊದಲು OTP ಪರಿಶೋಧನೆ ಮಾಡಿ!',
+            or: 'ପୂର୍ବରୁ OTP ପରୀକ୍ଷା କରନ୍ତୁ!',
+            ml: 'ആദ്യം OTP സ്ഥിരീകരിക്കുക!',
+            pa: 'ਪਹਿਲਾਂ OTP ਦੀ ਪ੍ਰਮਾਣਿਕਤਾ ਜਾਂਚ ਕਰੋ!',
+            as: 'আগে OTP যাচাই কৰক!'
+          };
+          alert(errorMessages[lang] || errorMessages.en);
+          return;
+        }
+
+        // Check if at least one language is selected
+        const selectedLanguages = document.querySelectorAll('input[name="languages"]:checked');
+        if (selectedLanguages.length === 0) {
+          const errorMessages = {
+            en: 'Please select at least one language!',
+            hi: 'कम से कम एक भाषा का चयन करें!',
+            bn: 'কমপক্ষে একটি ভাষা নির্বাচন করুন!',
+            te: 'కనీసం ఒక భాష ఎంచుకోండి!',
+            ta: 'குறைந்தது ஒரு மொழியைத் தேர்ந்தெடுக்கவும்!',
+            ur: 'کم از کم ایک زبان منتخب کریں!',
+            gu: 'ઓછામાં ઓછી એક ભાષા પસંદ કરો!',
+            kn: 'ಕನಿಷ್ಠ ಒಂದು ಭಾಷೆ ಆಯ್ಕೆ ಮಾಡಿ!',
+            or: 'ଅନ୍ତତଃ ଗୋଟିଏ ଭାଷା ବାଛନ୍ତୁ!',
+            ml: 'കുറഞ്ഞത് ഒരു ഭാഷ തിരഞ്ഞെടുക്കുക!',
+            pa: 'ਘੱਟ ਤੋਂ ਘੱਟ ਇੱਕ ਭਾਸ਼ਾ ਚੁਣੋ!',
+            as: 'অন্ততপক্ষে এটি ভাষা বাছক!'
+          };
+          alert(errorMessages[lang] || errorMessages.en);
+          return;
+        }
+
+        const successMessages = {
+          en: 'Registration Successful!',
+          hi: 'पंजीकरण सफल!',
+          bn: 'নিবন্ধন সফল!',
+          te: 'నమోదు విజయవంతమైంది!',
+          ta: 'பதிவு வெற்றிகரமாக உள்ளது!',
+          ur: 'رجسٹریشن کامیاب!',
+          gu: 'નોંધણી સફળ!',
+          kn: 'ನೋಂದಣಿ ಯಶಸ್ವಿಯಾಗಿದೆ!',
+          or: 'ନିବେଦନ ସଫଳ!',
+          ml: 'രജിസ്റ്റ്രേഷൻ വിജയകരമാണ്!',
+          pa: 'ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਸਫਲ!',
+          as: 'নিবন্ধন সফল!'
+        };
+        alert(successMessages[lang] || successMessages.en);
+        window.location.href = 'jobs.html';
+      });
+
+      // Enable/disable register button based on OTP verification
+      document.getElementById('otp').addEventListener('input', function() {
+        if (this.value === otpGenerated && !otpExpired) {
+          document.getElementById('registerBtn').disabled = false;
+          showOTPMessage('OTP verified successfully!', 'success');
+        } else {
+          document.getElementById('registerBtn').disabled = true;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+

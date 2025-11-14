@@ -1,0 +1,259 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShramSetu | ShramSetu</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Added Google Font for cursive logo -->
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Cursive', 'Poppins', sans-serif;
+      min-height: 100vh;
+      background-color: #FFF8E7;
+      color: #4B3621;
+    }
+
+    /* ---------- SPLASH / LOADER ---------- */
+    .splash {
+      position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+      background: #FFF8E7; z-index:9999;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    .splash.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+    .splash .title {
+      font-family: 'Great Vibes', cursive;
+      font-size:96px; color:#6B4226; transform-origin:center;
+      animation: splashIn 1.2s ease forwards, splashOut 0.6s ease 1.8s forwards;
+    }
+    @keyframes splashIn {
+      0% { opacity:0; transform: scale(0.6) translateY(10px); }
+      70% { opacity:1; transform: scale(1.05) translateY(-6px); }
+      100% { opacity:1; transform: scale(1) translateY(0); }
+    }
+    @keyframes splashOut {
+      0% { opacity:1; transform: scale(1); }
+      100% { opacity:0; transform: scale(0.9) translateY(-20px); }
+    }
+
+    /* ---------- HERO ---------- */
+    .hero {
+      position: relative;
+      height: 100vh;
+      background: url('https://images.unsplash.com/photo-1596464716121-06a2c2362b49?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    }
+
+    .hero::before {
+      content:'';
+      position:absolute; top:0; left:0; width:100%; height:100%;
+      background: rgba(255,248,231,0.85);
+      backdrop-filter: blur(5px);
+      z-index:1;
+    }
+
+    .hero-content {
+      position:relative; z-index:2;
+      padding: 20px;
+    }
+
+
+    /* Language Selector */
+    .lang-selector {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+    }
+    .lang-selector select {
+      background: #FF7F11;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 16px;
+      padding-right: 35px;
+    }
+    .lang-selector select:hover {
+      background-color: #6B4226;
+      transform: scale(1.05);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Cursive', 'Poppins', sans-serif;
+      min-height: 100vh;
+      background-color: #FFF8E7;
+      color: #4B3621;
+    }
+
+    /* ---------- HERO ---------- */
+    .hero {
+      position: relative;
+      height: 100vh;
+      background: url('https://images.unsplash.com/photo-1596464716121-06a2c2362b49?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    }
+
+    .hero::before {
+      content:'';
+      position:absolute; top:0; left:0; width:100%; height:100%;
+      background: rgba(255,248,231,0.85);
+      backdrop-filter: blur(5px);
+      z-index:1;
+    }
+
+    .hero-content {
+      position:relative; z-index:2;
+    }
+
+    /* ---------- LOGO ---------- */
+    .logo-container {
+      width: 150px; height: 150px; position:relative;
+      font-family: 'Great Vibes', cursive; /* cursive logo font */
+      font-size: 80px; font-weight:bold;
+      color:#6B4226;
+      display:flex; justify-content:center; align-items:center;
+      transform: rotate(-20deg);
+      margin:0 auto 10px auto;
+    }
+
+    .logo-container span {
+      position:absolute;
+      font-size:80px;
+      font-weight:bold;
+      color:#6B4226;
+    }
+
+    /* updated letters H and B */
+    .logo-container .k { content:'H'; top:0; left:10px; }
+    .logo-container .s { content:'B'; bottom:0; right:10px; }
+
+    /* subtle icons */
+    .logo-container::before { content:"🛠️"; position:absolute; top:-20px; left:-15px; font-size:28px; }
+    .logo-container::after { content:"📱"; position:absolute; bottom:-20px; right:-15px; font-size:28px; }
+
+    .logo-text { font-size:60px; font-weight:800; color:#6B4226; margin-top:20px; }
+    .logo-subtext { font-size:28px; font-weight:500; color:#4B3621; margin-bottom:20px; }
+
+    .tagline { font-size:22px; font-weight:500; color:#6B4226; margin-bottom:10px; }
+    .tagline-hindi { font-size:20px; font-weight:400; color:#4B3621; margin-bottom:30px; }
+
+    /* ---------- CTA BUTTONS ---------- */
+    .cta-buttons { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; margin-bottom:50px; }
+    .cta-buttons a {
+      text-decoration:none; padding:15px 30px; background:#FF7F11; color:#fff; border-radius:30px;
+      font-weight:bold; transition: transform 0.3s ease, background 0.3s ease;
+    }
+    .cta-buttons a:hover { background:#6B4226; transform:scale(1.1); }
+
+    /* ---------- FEATURES ---------- */
+    .features { display:flex; justify-content:center; gap:50px; flex-wrap:wrap; padding:50px 20px; background-color:#FFF8E7; }
+    .card {
+      background:#FFF1D6; border-radius:20px; padding:30px; width:320px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease; box-shadow:0 4px 15px rgba(0,0,0,0.1);
+    }
+    .card:hover { transform:translateY(-7px); box-shadow:0 8px 20px rgba(0,0,0,0.15); }
+    .card h2 { font-size:26px; color:#8B5E3C; margin-bottom:5px; }
+    .card h3 { font-size:20px; color:#4B3621; margin-bottom:15px; }
+    .card p { font-size:16px; line-height:1.6; color:#4B3621; }
+
+    /* ---------- FOOTER ---------- */
+    footer { text-align:center; padding:20px; font-size:14px; color:#4B3621; background:#FFF3D8; }
+    .contact { font-size:16px; margin-top:5px; }
+  </style>
+</head>
+<body>
+<!-- SPLASH -->
+  <div class="splash" id="splash">
+    <div class="title">ShramSetu</div>
+  </div>
+
+  <!-- Language Selector -->
+  <div class="lang-selector">
+    <select id="langSelector" onchange="setLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="hi">हिंदी (Hindi)</option>
+      <option value="bn">বাংলা (Bengali)</option>
+      <option value="te">తెలుగు (Telugu)</option>
+      <option value="mr">मराठी (Marathi)</option>
+      <option value="ta">தமிழ் (Tamil)</option>
+      <option value="ur">اردو (Urdu)</option>
+      <option value="gu">ગુજરાતી (Gujarati)</option>
+      <option value="kn">ಕನ್ನಡ (Kannada)</option>
+      <option value="or">ଓଡ଼ିଆ (Odia)</option>
+      <option value="ml">മലയാളം (Malayalam)</option>
+      <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+      <option value="as">অসমীয়া (Assamese)</option>
+    </select>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="logo-container">
+        <span class="k">S</span>
+        <span class="s">S</span>
+      </div>
+      <h1 class="logo-text">ShramSetu</h1>
+      <h2 class="logo-subtext" data-en="श्रमसेतु" data-hi="श्रमसेतु" data-bn="শ্রমসেতু" data-te="శ్రమసేతు" data-mr="श्रमसेतु" data-ta="ஷ்ரம்ஸேது" data-ur="شرمسیٹو" data-gu="શ્રમસેતુ" data-kn="ಶ್ರಮಸೇತು" data-or="ଶ୍ରମସେତୁ" data-ml="ശ്രമസേതു" data-pa="ਸ਼੍ਰਮਸੇਤੁ" data-as="শ্ৰমসেতু">श्रमसेतु</h2>
+      <p class="tagline" data-en="Connecting Skills, Creating Opportunities" data-hi="कौशल जोड़ें, अवसर बढ़ाएं" data-bn="দক্ষতা সংযুক্ত করা, সুযোগ তৈরি করা" data-te="కౌశల్యాలను కనెక్ట్ చేయడం, అవకాశాలను సృష్టించడం" data-mr="कौशल्य जोडणे, संधी निर्माण करणे" data-ta="திறன்களை இணைத்தல், வாய்ப்புகளை உருவாக்குதல்" data-ur="ہنر کو جوڑنا، مواقع پیدا کرنا" data-gu="કુશળતા જોડવી, તકો બનાવવી" data-kn="ಕೌಶಲ್ಯಗಳನ್ನು ಸಂಪರ್ಕಿಸುವುದು, ಅವಕಾಶಗಳನ್ನು ಸೃಷ್ಟಿಸುವುದು" data-or="କୌଶଳ ସଂଯୋଗ କରିବା, ସୁଯୋଗ ସୃଷ୍ଟି କରିବା" data-ml="കഴിവുകൾ ബന്ധിപ്പിക്കുന്നു, അവസരങ്ങൾ സൃഷ്ടിക്കുന്നു" data-pa="ਕੁਸ਼ਲਤਾ ਜੋੜਨਾ, ਮੌਕੇ ਬਣਾਉਣਾ" data-as="দক্ষতা সংযোগ কৰা, সুযোগ সৃষ্টি কৰা">Connecting Skills, Creating Opportunities</p>
+      <div class="cta-buttons">
+        <a href="labour_registration.html" data-en="Get Hired" data-hi="काम पाएं" data-bn="কাজ পান" data-te="నియమితం చేయండి" data-mr="नोकरी मिळवा" data-ta="வேலை பெறுங்கள்" data-ur="ملازمت حاصل کریں" data-gu="નોકરી મેળવો" data-kn="ಕೆಲಸ ಪಡೆಯಿರಿ" data-or="କାମ ପାଆନ୍ତୁ" data-ml="ജോലി നേടുക" data-pa="ਨੌਕਰੀ ਪ੍ਰਾਪਤ ਕਰੋ" data-as="কাম পাব">Get Hired</a>
+        <a href="hirer_registration.html" data-en="Hire Now" data-hi="हायर करें" data-bn="এখনই নিয়োগ করুন" data-te="ఇప్పుడే నియమించండి" data-mr="आत्ता भाड्याने घ्या" data-ta="இப்போது நியமிக்கவும்" data-ur="ابھی بھرتی کریں" data-gu="હમણાં ભાડે રાખો" data-kn="ಈಗ ನೇಮಿಸಿ" data-or="ବର୍ତ୍ତମାନ ଭାଡ଼ା କରନ୍ତୁ" data-ml="ഇപ്പോൾ നിയമിക്കുക" data-pa="ਹੁਣ ਭਰਤੀ ਕਰੋ" data-as="এতিয়াই ভাড়াত লওক">Hire Now</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features">
+    <div class="card">
+      <h2 data-en="For Labourers" data-hi="मज़दूरों के लिए" data-bn="শ্রমিকদের জন্য" data-te="కార్మికుల కోసం" data-mr="कामगारांसाठी" data-ta="தொழிலாளர்களுக்காக" data-ur="مزدوروں کے لیے" data-gu="મજૂરો માટે" data-kn="ಕಾರ್ಮಿಕರಿಗಾಗಿ" data-or="କର୍ମଚାରୀମାନଙ୍କ ପାଇଁ" data-ml="ജോലിക്കാർക്ക്" data-pa="ਮਜ਼ਦੂਰਾਂ ਲਈ" data-as="শ্রমিকসকলৰ বাবে">For Labourers</h2>
+      <p data-en="Register on the app to set daily availability, expected wage, and work area. Receive job offers directly on your phone." data-hi="एप पर रजिस्टर करें, अपनी उपलब्धता, मजदूरी और कार्य क्षेत्र सेट करें। सीधे फोन पर नौकरी के ऑफर प्राप्त करें।" data-bn="অ্যাপে নিবন্ধন করুন, দৈনিক উপলব্ধতা, প্রত্যাশিত মজুরি এবং কাজের এলাকা সেট করুন। সরাসরি আপনার ফোনে চাকরির অফার পান।" data-te="అప్లికేషన్‌లో నమోదు చేసుకోండి, దైనిక లభ్యత, అనుకున్న వేతనం మరియు పని ప్రాంతాన్ని సెట్ చేయండి। మీ ఫోన్‌లో నేరుగా ఉద్యోగాలను స్వీకరించండి।" data-mr="अॅपवर नोंदणी करा, दैनंदिन उपलब्धता, अपेक्षित मजुरी आणि कामाचे क्षेत्र सेट करा। थेट तुमच्या फोनवर नोकरीच्या ऑफर मिळवा।" data-ta="பயன்பாட்டில் பதிவு செய்யுங்கள், தினசரி கிடைப்பு, எதிர்பார்க்கப்படும் ஊதியம் மற்றும் பணி பகுதியை அமைக்கவும்। நேரடியாக உங்கள் தொலைபேசியில் வேலை வாய்ப்புகளைப் பெறுங்கள்।" data-ur="ایپ پر رجسٹر کریں، روزانہ دستیابی، متوقع اجرت اور کام کا علاقہ طے کریں۔ براہ راست اپنے فون پر ملازمت کی پیشکشیں حاصل کریں۔" data-gu="એપ્લિકેશન પર નોંધણી કરો, દૈનિક ઉપલબ્ધતા, અપેક્ષિત વેતન અને કામના વિસ્તારને સેટ કરો। તમારા ફોન પર સીધા જોબ ઓફર્સ મેળવો।" data-kn="ಅಪ್ಲಿಕೇಶನ್‌ನಲ್ಲಿ ನೋಂದಣಿ ಮಾಡಿ, ದೈನಂದಿನ ಲಭ್ಯತೆ, ನಿರೀಕ್ಷಿತ ವೇತನ ಮತ್ತು ಕೆಲಸದ ಪ್ರದೇಶವನ್ನು ಹೊಂದಿಸಿ। ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ನೇರವಾಗಿ ಉದ್ಯೋಗದ ಪ್ರಸ್ತಾಪಗಳನ್ನು ಪಡೆಯಿರಿ।" data-or="ଆପରେ ରେଜିଷ୍ଟର କରନ୍ତୁ, ଦୈନିକ ଉପଲବ୍ଧତା, ଆଶା କରାଯାଉଥିବା ମଜୁରୀ ଏବଂ କାମର କ୍ଷେତ୍ର ସେଟ୍ କରନ୍ତୁ। ଆପଣଙ୍କ ଫୋନରେ ସିଧାସଳଖ ଚାକିରି ଅଫର୍ ଗ୍ରହଣ କରନ୍ତୁ।" data-ml="ആപ്പിൽ രജിസ്റ്റർ ചെയ്യുക, ദൈനംദിന ലഭ്യത, പ്രതീക്ഷിക്കുന്ന കൂലി, ജോലി പ്രദേശം സജ്ജമാക്കുക। നിങ്ങളുടെ ഫോണിൽ നേരിട്ട് ജോലി ഓഫറുകൾ സ്വീകരിക്കുക।" data-pa="ਐਪ 'ਤੇ ਰਜਿਸਟਰ ਕਰੋ, ਰੋਜ਼ਾਨਾ ਉਪਲਬਧਤਾ, ਉਮੀਦੀ ਤਨਖ਼ਾਹ ਅਤੇ ਕੰਮ ਦੇ ਖੇਤਰ ਨੂੰ ਸੈੱਟ ਕਰੋ। ਸਿੱਧੇ ਤੁਹਾਡੇ ਫੋਨ 'ਤੇ ਨੌਕਰੀ ਦੀਆਂ ਪੇਸ਼ਕਸ਼ਾਂ ਪ੍ਰਾਪਤ ਕਰੋ।" data-as="এপটোত নিবন্ধন কৰক, দৈনিক উপলব্ধতা, প্ৰত্যাশিত মজুৰী আৰু কামৰ ঠাই নিৰ্ধাৰণ কৰক। পোনপটীয়াকৈ আপোনাৰ ফোনত চাকৰিৰ অফাৰসমূহ লাভ কৰক।">Register on the app to set daily availability, expected wage, and work area. Receive job offers directly on your phone.</p>
+    </div>
+    <div class="card">
+      <h2 data-en="For Hirers" data-hi="काम देने वालों के लिए" data-bn="নিয়োগকর্তাদের জন্য" data-te="నియామకుల కోసం" data-mr="भाड्याने देणाऱ्यांसाठी" data-ta="அமர்த்துபவர்களுக்காக" data-ur="ملازمین دینے والوں کے لیے" data-gu="ભાડે રાખનારાઓ માટે" data-kn="ನೇಮಕಗಾರರಿಗಾಗಿ" data-or="ଭାଡ଼ା ଦେଉଥିବା ମାନଙ୍କ ପାଇଁ" data-ml="കൂലിനൽകുന്നവർക്ക്" data-pa="ਕਿਰਾਏ 'ਤੇ ਲੈਣ ਵਾਲਿਆਂ ਲਈ" data-as="ভাড়াত লোৱাসকলৰ বাবে">For Hirers</h2>
+      <p data-en="Find skilled workers nearby, view their profile, and hire based on availability and skill type." data-hi="अपने क्षेत्र के कुशल मजदूर खोजें, उनका प्रोफ़ाइल देखें और उपलब्धता व कौशल के आधार पर हायर करें।" data-bn="কাছাকাছি দক্ষ শ্রমিক খুঁজুন, তাদের প্রোফাইল দেখুন এবং উপলব্ধতা এবং দক্ষতার উপর ভিত্তি করে নিয়োগ করুন।" data-te="సమీపంలోని నైపుణ్య కార్మికులను కనుగొనండి, వారి ప్రొఫైల్‌ను వీక్షించండి మరియు లభ్యత మరియు నైపుణ్యం ఆధారంగా నియమించండి।" data-mr="जवळील कुशल कामगार शोधा, त्यांचे प्रोफाइल पहा आणि उपलब्धता आणि कौशल्याच्या आधारावर भाड्याने घ्या।" data-ta="அருகிலுள்ள திறமையான தொழிலாளர்களைக் கண்டறியவும், அவர்களின் சுயவிவரத்தைப் பார்க்கவும், கிடைப்பு மற்றும் திறன் வகையின் அடிப்படையில் நியமிக்கவும்।" data-ur="قریب میں ہنرمند مزدور تلاش کریں، ان کا پروفائل دیکھیں اور دستیابی اور مہارت کی بنیاد پر بھرتی کریں۔" data-gu="નજીકમાં કુશળ કામદારો શોધો, તેમની પ્રોફાઇલ જુઓ અને ઉપલબ્ધતા અને કુશળતાના આધારે ભાડે રાખો।" data-kn="ಹತ್ತಿರದಲ್ಲಿ ನಿಪುಣ ಕಾರ್ಮಿಕರನ್ನು ಹುಡುಕಿ, ಅವರ ಪ್ರೊಫೈಲ್ ವೀಕ್ಷಿಸಿ ಮತ್ತು ಲಭ್ಯತೆ ಮತ್ತು ಕೌಶಲ್ಯದ ಆಧಾರದ ಮೇಲೆ ನೇಮಿಸಿ।" data-or="ନିକଟରେ ଦକ୍ଷ କର୍ମଚାରୀଙ୍କୁ ଖୋଜନ୍ତୁ, ସେମାନଙ୍କର ପ୍ରୋଫାଇଲ୍ ଦେଖନ୍ତୁ ଏବଂ ଉପଲବ୍ଧତା ଏବଂ ଦକ୍ଷତା ଉପରେ ଆଧାର କରି ଭାଡ଼ା କରନ୍ତୁ।" data-ml="സമീപത്തുള്ള കഴിവുള്ള തൊഴിലാളികളെ കണ്ടെത്തുക, അവരുടെ പ്രൊഫൈൽ കാണുക, ലഭ്യതയും കഴിവും അടിസ്ഥാനമാക്കി നിയമിക്കുക।" data-pa="ਨੇੜੇ ਹੁਨਰਮੰਦ ਮਜ਼ਦੂਰ ਲੱਭੋ, ਉਨ੍ਹਾਂ ਦਾ ਪ੍ਰੋਫਾਈਲ ਵੇਖੋ ਅਤੇ ਉਪਲਬਧਤਾ ਅਤੇ ਹੁਨਰ ਦੇ ਆਧਾਰ 'ਤੇ ਭਰਤੀ ਕਰੋ।" data-as="ওচৰৰ দক্ষ শ্রমিকসকল বিচাৰক, তেওঁলোকৰ প্ৰ'ফাইল চাওক আৰু উপলব্ধতা আৰু দক্ষতাৰ ভিত্তিত ভাড়াত লওক।">Find skilled workers nearby, view their profile, and hire based on availability and skill type.</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p data-en="© 2025 ShramSetu | Designed for Anveshan Research Competition" data-hi="© 2025 श्रमसेतु | अन्वेषण अनुसंधान प्रतियोगिता के लिए डिज़ाइन किया गया" data-bn="© 2025 শ্রমসেতু | অন্বেষণ গবেষণা প্রতিযোগিতার জন্য নকশা করা হয়েছে" data-te="© 2025 శ్రమసేతు | అన్వేషణ పరిశోధన పోటీ కోసం రూపొందించబడింది" data-mr="© 2025 श्रमसेतु | अन्वेषण संशोधन स्पर्धेसाठी डिझाइन केले" data-ta="© 2025 ஷ்ரம்ஸேது | அன்வேஷண் ஆராய்ச்சி போட்டிக்காக வடிவமைக்கப்பட்டது" data-ur="© 2025 شرمسیٹو | انویشن ریسرچ مقابلے کے لیے ڈیزائن کیا گیا" data-gu="© 2025 શ્રમસેતુ | અન્વેષણ સંશોધન સ્પર્ધા માટે ડિઝાઇન કરવામાં આવ્યું છે" data-kn="© 2025 ಶ್ರಮಸೇತು | ಅನ್ವೇಷಣ್ ಸಂಶೋಧನೆ ಸ್ಪರ್ಧೆಗಾಗಿ ವಿನ್ಯಾಸಗೊಳಿಸಲಾಗಿದೆ" data-or="© 2025 ଶ୍ରମସେତୁ | ଅନ୍ଵେଷଣ ଗବେଷଣା ପ୍ରତିଯୋଗିତା ପାଇଁ ଡିଜାଇନ୍ କରାଯାଇଛି" data-ml="© 2025 ശ്രമസേതു | അന്വേഷണ ഗവേഷണ മത്സരത്തിനായി രൂപകൽപ്പന ചെയ്തത്" data-pa="© 2025 ਸ਼੍ਰਮਸੇਤੁ | ਅਨਵੇਸ਼ਨ ਖੋਜ ਮੁਕਾਬਲੇ ਲਈ ਡਿਜ਼ਾਈਨ ਕੀਤਾ ਗਿਆ" data-as="© 2025 শ্ৰমসেতু | অনুসন্ধান গৱেষণা প্ৰতিযোগিতাৰ বাবে নকশা কৰা হৈছে">© 2025 ShramSetu | Designed for Anveshan Research Competition</p>
+    <p class="contact" data-en="Contact us: <b>shramsetu.in@gmail.com</b>" data-hi="संपर्क करें: <b>shramsetu.in@gmail.com</b>" data-bn="যোগাযোগ করুন: <b>shramsetu.in@gmail.com</b>" data-te="మమ్మల్ని సంప్రదించండి: <b>shramsetu.in@gmail.com</b>" data-mr="आमच्याशी संपर्क साधा: <b>shramsetu.in@gmail.com</b>" data-ta="எங்களைத் தொடர்பு கொள்ளவும்: <b>shramsetu.in@gmail.com</b>" data-ur="ہم سے رابطہ کریں: <b>shramsetu.in@gmail.com</b>" data-gu="અમારો સંપર્ક કરો: <b>shramsetu.in@gmail.com</b>" data-kn="ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ: <b>shramsetu.in@gmail.com</b>" data-or="ଆମ ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ: <b>shramsetu.in@gmail.com</b>" data-ml="ഞങ്ങളെ ബന്ധപ്പെടുക: <b>shramsetu.in@gmail.com</b>" data-pa="ਸਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰੋ: <b>shramsetu.in@gmail.com</b>" data-as="আমাৰ লগত যোগাযোগ কৰক: <b>shramsetu.in@gmail.com</b>">Contact us: <b>shramsetu.in@gmail.com</b></p>
+  </footer>
+<script src="script.js"></script>
+<script>
+  // Initialize language selector on load
+  document.addEventListener('DOMContentLoaded', () => {
+    const savedLang = localStorage.getItem('preferredLanguage') || 'en';
+    const langSelector = document.getElementById('langSelector');
+    if (langSelector) {
+      langSelector.value = savedLang;
+    }
+  });
+/* Splash hide after animation ends */
+window.addEventListener('load', () => {
+  // if you want the splash shorter/longer, change the timeout (ms)
+  setTimeout(() => {
+    const splash = document.getElementById('splash');
+    splash.classList.add('hidden');
+  }, 2200); // 2200ms to match animation timing
+});
+
+
+</script>
+</body>
+</html>

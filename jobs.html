@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Available Workers / उपलब्ध मजदूर</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: #FFF8E7; color: #4B3621; padding: 20px; }
+    h1 { text-align: center; color: #6B4226; margin-bottom: 20px; }
+    
+    /* Filters */
+    .filters { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .filters input, .filters select { padding: 10px; border-radius: 10px; border: 1px solid #ccc; min-width: 150px; }
+    .mic-btn { cursor: pointer; margin-left: 5px; font-size: 18px; }
+    
+    /* Worker Cards */
+    .worker-list { display: flex; flex-direction: column; gap: 15px; }
+    .worker-card { background: #FFF1D6; padding: 15px; border-radius: 15px; box-shadow: 0 3px 10px rgba(0,0,0,0.1); position: relative; }
+    .worker-card h3 { margin: 0 0 10px 0; color: #6B4226; }
+    .hired-tag { position: absolute; top: 10px; right: 10px; background: #FF7F11; color: white; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+    .worker-details { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .detail-item { font-size: 14px; }
+    .detail-item strong { color: #6B4226; }
+    .hire-btn {
+      margin-top: 10px;
+      background: #FF7F11;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .hire-btn:hover { background: #6B4226; }
+    
+    /* Modal */
+    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); }
+    .modal.active { display: flex; align-items: center; justify-content: center; }
+    .modal-content { background: #FFF1D6; padding: 30px; border-radius: 20px; max-width: 500px; width: 90%; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    .modal-content h2 { color: #6B4226; margin-bottom: 20px; }
+    .modal-content p { margin: 15px 0; font-size: 14px; }
+    .radio-group { margin: 15px 0; }
+    .radio-item { display: flex; align-items: center; margin: 10px 0; }
+    .radio-item input[type="radio"] { margin-right: 10px; width: 18px; height: 18px; cursor: pointer; }
+    .radio-item label { cursor: pointer; margin: 0; }
+    .modal-buttons { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+    .modal-btn { padding: 10px 20px; border: none; border-radius: 20px; cursor: pointer; font-weight: bold; }
+    .modal-btn-primary { background: #FF7F11; color: white; }
+    .modal-btn-primary:hover { background: #6B4226; }
+    .modal-btn-secondary { background: #ccc; color: #333; }
+    .modal-btn-secondary:hover { background: #999; }
+    
+    /* Input fields in modal */
+    .modal-content input[type="number"], .modal-content select { width: 100%; padding: 10px; margin: 10px 0; border-radius: 10px; border: 1px solid #ccc; }
+    
+    .back-btn { display: block; width: fit-content; margin: 20px auto 0; text-decoration: none; background: #6B4226; color: #fff; padding: 10px 20px; border-radius: 20px; text-align: center; }
+    .back-btn:hover { background: #FF7F11; }
+    
+    .lang-selector { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+    .lang-selector select { background: #FF7F11; color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; appearance: none; padding-right: 35px; }
+    .lang-selector select:hover { background-color: #6B4226; }
+    
+    .error-msg { color: red; font-size: 12px; margin-top: 5px; }
+    .success-msg { color: green; font-size: 12px; margin-top: 5px; }
+  </style>
+</head>
+<body>
+  <!-- Language Selector -->
+  <div class="lang-selector">
+    <select id="langSelector" onchange="setLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="hi">हिंदी (Hindi)</option>
+      <option value="bn">বাংলা (Bengali)</option>
+      <option value="te">తెలుగు (Telugu)</option>
+      <option value="mr">मराठी (Marathi)</option>
+      <option value="ta">தமிழ் (Tamil)</option>
+      <option value="ur">اردو (Urdu)</option>
+      <option value="gu">ગુજરાતી (Gujarati)</option>
+      <option value="kn">ಕನ್ನಡ (Kannada)</option>
+      <option value="or">ଓଡ଼ିଆ (Odia)</option>
+      <option value="ml">മലയാളം (Malayalam)</option>
+      <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+      <option value="as">অসমীয়া (Assamese)</option>
+    </select>
+  </div>
+
+  <h1 id="pageTitle">Available Workers</h1>
+
+  <!-- Added language filter to search options -->
+  <div class="filters">
+    <div>
+      <input type="text" id="filterLocation" placeholder="Location">
+      <span class="mic-btn" onclick="startRecognition('filterLocation')">🎤</span>
+    </div>
+    <div>
+      <select id="filterProfession">
+        <option value="">Select Profession</option>
+        <option value="Carpenter">Carpenter</option>
+        <option value="Plumber">Plumber</option>
+        <option value="Electrician">Electrician</option>
+        <option value="Labour">Labour</option>
+      </select>
+    </div>
+    <div>
+      <select id="filterLanguage">
+        <option value="">Select Language</option>
+        <option value="English">English</option>
+        <option value="Hindi">Hindi</option>
+        <option value="Bengali">Bengali</option>
+        <option value="Telugu">Telugu</option>
+        <option value="Tamil">Tamil</option>
+        <option value="Urdu">Urdu</option>
+        <option value="Gujarati">Gujarati</option>
+        <option value="Kannada">Kannada</option>
+        <option value="Odia">Odia</option>
+        <option value="Malayalam">Malayalam</option>
+        <option value="Punjabi">Punjabi</option>
+        <option value="Assamese">Assamese</option>
+      </select>
+    </div>
+    <div>
+      <input type="number" id="filterWage" placeholder="Max Wage">
+    </div>
+    <button id="searchBtn">Search</button>
+  </div>
+
+  <div class="worker-list" id="workerList"></div>
+
+  <a href="hirer_registration.html" class="back-btn" id="backBtn">Back to Registration</a>
+
+  <!-- Added hire modal for assistant confirmation and payment -->
+  <div id="hireModal" class="modal">
+    <div class="modal-content">
+      <h2 id="modalTitle">Hire Worker</h2>
+      
+      <!-- Step 1: Assistant Confirmation -->
+      <div id="step1">
+        <p id="assistantQuestion">Do you need an assistant to come with the worker?</p>
+        <div class="radio-group">
+          <div class="radio-item">
+            <input type="radio" id="assistantNo" name="hireAssistant" value="no" onchange="updateFormSteps()">
+            <label for="assistantNo" id="assistantNoLabel">No</label>
+          </div>
+          <div class="radio-item">
+            <input type="radio" id="assistantYes" name="hireAssistant" value="yes" onchange="updateFormSteps()">
+            <label for="assistantYes" id="assistantYesLabel">Yes</label>
+          </div>
+          <div class="radio-item">
+            <input type="radio" id="assistantMaybe" name="hireAssistant" value="maybe" onchange="updateFormSteps()">
+            <label for="assistantMaybe" id="assistantMaybeLabel">Maybe</label>
+          </div>
+        </div>
+        <div class="error-msg" id="assistantError"></div>
+        <div class="modal-buttons">
+          <button class="modal-btn modal-btn-secondary" onclick="closeHireModal()">Cancel</button>
+          <button class="modal-btn modal-btn-primary" onclick="proceedToStep2()">Next</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Purpose Selection & Payment -->
+      <div id="step2" style="display:none;">
+        <p id="purposeLabel">What is the purpose of hire?</p>
+        <div class="radio-group">
+          <div class="radio-item">
+            <input type="radio" id="purposePersonal" name="hirePurpose" value="personal" onchange="updateFeeDisplay()">
+            <label for="purposePersonal" id="purposePersonalLabel">Personal (₹20)</label>
+          </div>
+          <div class="radio-item">
+            <input type="radio" id="purposeCompany" name="hirePurpose" value="company" onchange="updateFeeDisplay()">
+            <label for="purposeCompany" id="purposeCompanyLabel">Company/Organisation (₹10 per person)</label>
+          </div>
+        </div>
+        <div id="personCountField" style="display:none;">
+          <label id="personCountLabel">Number of persons:</label>
+          <input type="number" id="personCount" min="1" onchange="updateFeeDisplay()" placeholder="1">
+        </div>
+        <p id="feeDisplay" style="font-weight:bold; color:#FF7F11;"></p>
+        <div class="error-msg" id="purposeError"></div>
+        <div class="modal-buttons">
+          <button class="modal-btn modal-btn-secondary" onclick="backToStep1()">Back</button>
+          <button class="modal-btn modal-btn-primary" onclick="proceedToPayment()">Pay & Proceed</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Payment & Confirmation -->
+      <div id="step3" style="display:none;">
+        <p id="paymentMsg">Processing payment...</p>
+        <div id="paymentMsgContainer"></div>
+        <p id="contactMsg" style="margin-top:20px;"></p>
+        <input type="text" id="workerContact" readonly style="background:#f0f0f0;">
+        <label id="confirmationLabel" style="display:block; margin-top:15px; font-weight:bold;">Confirm your slot with the worker by calling them:</label>
+        <input type="date" id="hireDate" style="margin-top:10px;">
+        <input type="text" id="mentionNote" placeholder="Add mention/note (optional)" style="margin-top:10px; width:100%; padding:10px; border-radius:10px; border:1px solid #ccc;">
+        <div class="error-msg" id="confirmError"></div>
+        <div class="modal-buttons">
+          <button class="modal-btn modal-btn-primary" onclick="confirmHire()">Confirm Hire</button>
+        </div>
+      </div>
+
+      <!-- Mismatch Message -->
+      <div id="mismatchMessage" style="display:none;">
+        <p id="mismatchText"></p>
+        <div class="modal-buttons">
+          <button class="modal-btn modal-btn-primary" onclick="callWorkerMismatch()">Call Worker</button>
+          <button class="modal-btn modal-btn-secondary" onclick="findAnotherWorker()">Find Another Worker</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const workers = [
+      {
+        id: 1,
+        nameEn: "Ramesh",
+        nameHi: "रमेश",
+        age: 35,
+        gender: "Male",
+        professionEn: "Carpenter",
+        professionHi: "बढ़ई",
+        locationEn: "Delhi",
+        locationHi: "दिल्ली",
+        wage: 500,
+        phone: "9876543210",
+        languages: ["English", "Hindi"],
+        area: "South Delhi",
+        workingHours: "8 hours",
+        canBringAssistant: "yes",
+        assistantCount: 2
+      },
+      {
+        id: 2,
+        nameEn: "Suresh",
+        nameHi: "सुरेश",
+        age: 28,
+        gender: "Male",
+        professionEn: "Plumber",
+        professionHi: "प्लंबर",
+        locationEn: "Mumbai",
+        locationHi: "मुंबई",
+        wage: 600,
+        phone: "9123456780",
+        languages: ["English", "Hindi", "Marathi"],
+        area: "Central Mumbai",
+        workingHours: "10 hours",
+        canBringAssistant: "maybe",
+        assistantCount: 1
+      },
+      {
+        id: 3,
+        nameEn: "Mahesh",
+        nameHi: "महेश",
+        age: 42,
+        gender: "Male",
+        professionEn: "Electrician",
+        professionHi: "इलेक्ट्रीशियन",
+        locationEn: "Delhi",
+        locationHi: "दिल्ली",
+        wage: 700,
+        phone: "9898989898",
+        languages: ["English", "Hindi", "Punjabi"],
+        area: "East Delhi",
+        workingHours: "8 hours",
+        canBringAssistant: "no",
+        assistantCount: 0
+      },
+      {
+        id: 4,
+        nameEn: "Rajesh",
+        nameHi: "राजेश",
+        age: 30,
+        gender: "Male",
+        professionEn: "Labour",
+        professionHi: "मजदूर",
+        locationEn: "Bangalore",
+        locationHi: "बैंगलोर",
+        wage: 400,
+        phone: "9012345678",
+        languages: ["English", "Kannada"],
+        area: "All Bangalore",
+        workingHours: "12 hours",
+        canBringAssistant: "yes",
+        assistantCount: 3
+      }
+    ];
+
+    const hiredWorkers = {};
+
+    let currentWorker = null;
+    let currentHireData = {};
+
+    const translations = {
+      en: {
+        pageTitle: "Available Workers",
+        searchBtn: "Search",
+        hireBtn: "Hire Now",
+        backBtn: "Back to Registration",
+        alreadyHired: "Already Hired",
+        name: "Name", age: "Age", gender: "Gender", profession: "Profession",
+        location: "Location", wage: "Wage", phone: "Phone", languages: "Languages",
+        area: "Area", workingHours: "Working Hours", canAssistant: "Can bring assistant",
+        yes: "Yes", no: "No", maybe: "Maybe",
+        assistantQuestion: "Do you need an assistant to come with the worker?",
+        purposeLabel: "What is the purpose of hire?",
+        purposePersonal: "Personal (₹20)",
+        purposeCompany: "Company/Organisation (₹10 per person)",
+        personCountLabel: "Number of persons:",
+        paymentMsg: "Payment processing for security fee...",
+        paymentSuccess: "Payment successful! Security fee collected.",
+        contactMsg: "Please call the worker and confirm your slot:",
+        confirmationLabel: "Confirm your slot with the worker by calling them:",
+        mentionNote: "Add mention/note (optional)",
+        confirmBtn: "Confirm Hire",
+        hireDate: "Date for hire",
+        mismatchMsg: "Assistant preference mismatch! Either call the worker to confirm about assistant or find another worker.",
+        callWorker: "Call Worker",
+        findAnother: "Find Another Worker",
+        confirmError: "Please select a date for the hire!",
+        noWorkersFound: "No workers found",
+        selectPurpose: "Please select a purpose!",
+        feeCalculation: "Total fee: ₹",
+        male: "Male", female: "Female"
+      },
+      hi: {
+        pageTitle: "उपलब्ध मजदूर",
+        searchBtn: "खोजें",
+        hireBtn: "अभी किराए पर लें",
+        backBtn: "पंजीकरण पर वापस जाएं",
+        alreadyHired: "पहले से किराए पर लिया गया",
+        name: "नाम", age: "आयु", gender: "लिंग", profession: "पेशा",
+        location: "स्थान", wage: "वेतन", phone: "फ़ोन", languages: "भाषाएं",
+        area: "क्षेत्र", workingHours: "कार्य घंटे", canAssistant: "सहायक ला सकते हैं",
+        yes: "हाँ", no: "नहीं", maybe: "शायद",
+        assistantQuestion: "क्या आप मजदूर के साथ सहायक चाहते हैं?",
+        purposeLabel: "किराए का उद्देश्य क्या है?",
+        purposePersonal: "व्यक्तिगत (₹20)",
+        purposeCompany: "कंपनी/संगठन (₹10 प्रति व्यक्ति)",
+        personCountLabel: "व्यक्तियों की संख्या:",
+        paymentMsg: "सुरक्षा शुल्क के लिए भुगतान प्रसंस्करण...",
+        paymentSuccess: "भुगतान सफल! सुरक्षा शुल्क एकत्र किया गया।",
+        contactMsg: "कृपया मजदूर को कॉल करें और अपनी स्लॉट की पुष्टि करें:",
+        confirmationLabel: "मजदूर को कॉल करके अपनी स्लॉट की पुष्टि करें:",
+        mentionNote: "उल्लेख/नोट जोड़ें (वैकल्पिक)",
+        confirmBtn: "किराए की पुष्टि करें",
+        hireDate: "किराए की तारीख",
+        mismatchMsg: "सहायक वरीयता बेमेल! मजदूर को कॉल करके सहायक के बारे में पुष्टि करें या दूसरा मजदूर खोजें।",
+        callWorker: "मजदूर को कॉल करें",
+        findAnother: "दूसरा खोजें",
+        confirmError: "कृपया किराए की तारीख चुनें!",
+        noWorkersFound: "कोई मजदूर नहीं मिला",
+        selectPurpose: "कृपया एक उद्देश्य चुनें!",
+        feeCalculation: "कुल शुल्क: ₹",
+        male: "पुरुष", female: "महिला"
+      },
+      gu: {
+        pageTitle: "ઉપલબ્ધ કામદાર",
+        searchBtn: "શોધો",
+        hireBtn: "હવે ભાડું લો",
+        backBtn: "નોંધણીમાં પાછા ફરો",
+        alreadyHired: "પહેલેથી ભાડું લીધું",
+        name: "નામ", age: "વય", gender: "લિંગ", profession: "વ્યવસાય",
+        location: "સ્થાન", wage: "વેતન", phone: "ફોન", languages: "ભાષાઓ",
+        area: "વિસ્તાર", workingHours: "કામ કલાક", canAssistant: "સહાયક લાવી શકે છે",
+        yes: "હા", no: "ના", maybe: "કદાચ",
+        assistantQuestion: "શું તમે કામદાર સાથે સહાયક ચાહો છો?",
+        purposeLabel: "ભાડું લેવાનો હેતુ શું છે?",
+        purposePersonal: "ખાનગી (₹20)",
+        purposeCompany: "કંપની/સંસ્થા (₹10 પ્રતિ વ્યક્તિ)",
+        personCountLabel: "વ્યક્તિઓની સંખ્યા:",
+        paymentMsg: "સુરક્ષા ફી માટે ચૂકવણી પ્રક્રિયા...",
+        paymentSuccess: "ચૂકવણી સફળ! સુરક્ષા ફી એકત્ર કરવામાં આવી.",
+        contactMsg: "કૃપા કરીને કામદારને કૉલ કરો અને તમારી સ્લોટ પુષ્ટિ કરો:",
+        confirmationLabel: "કામદારને કૉલ કરીને તમારી સ્લોટ પુષ્ટિ કરો:",
+        mentionNote: "ટીપ્પણી/નોંધ ઉમેરો (વૈકલ્પિક)",
+        confirmBtn: "ભાડું પુષ્ટિ કરો",
+        hireDate: "ભાડું દિનાંક",
+        mismatchMsg: "સહાયક પસંદગી બેમેલ! કામદારને કૉલ કરીને સહાયક વિશે પુષ્ટિ કરો અથવા બીજો કામદાર શોધો।",
+        callWorker: "કામદારને કૉલ કરો",
+        findAnother: "બીજો શોધો",
+        confirmError: "કૃપા કરીને ભાડું તારીખ પસંદ કરો!",
+        noWorkersFound: "કોઈ કામદાર મળ્યો નહીં",
+        selectPurpose: "કૃપા કરીને એક હેતુ પસંદ કરો!",
+        feeCalculation: "કુલ ફી: ₹",
+        male: "પુરુષ", female: "મહિલા"
+      },
+      ta: {
+        pageTitle: "கிடைக்கக்கூடிய தொழிலாளர்கள்",
+        searchBtn: "தேடு",
+        hireBtn: "இப்போது நியமிக்கவும்",
+        backBtn: "பதிவுக்கு திரும்பவும்",
+        alreadyHired: "ஏற்கனவே நியமிக்கப்பட்டுள்ளது",
+        name: "பெயர்", age: "வயது", gender: "பாலினம்", profession: "தொழில்",
+        location: "இடம்", wage: "கூலி", phone: "போன்", languages: "மொழிகள்",
+        area: "பகுதி", workingHours: "வேலை நேரம்", canAssistant: "உதவியாளரை கொண்டு வரலாம்",
+        yes: "ஆம்", no: "இல்லை", maybe: "ஒருவேளை",
+        assistantQuestion: "நீங்கள் தொழிலாளியுடன் உதவியாளர் வர வேண்டுமா?",
+        purposeLabel: "நியமிப்பின் நோக்கம் என்ன?",
+        purposePersonal: "தனிப்பட்ட (₹20)",
+        purposeCompany: "நிறுவனம்/அமைப்பு (₹10 ஒருவருக்கு)",
+        personCountLabel: "நபர்களின் எண்ணிக்கை:",
+        paymentMsg: "பாதுகாப்பு ஃபீக்கான கொடுப்பனவு செயலாக்கம்...",
+        paymentSuccess: "கொடுப்பனவு வெற்றியுற்றது! பாதுகாப்பு ஃபீ சேகரிக்கப்பட்டது.",
+        contactMsg: "தயவுசெய்து தொழிலாளியை அழைத்து உங்கள் ஸ்லாட்டை உறுதிசெய்யவும்:",
+        confirmationLabel: "தொழிலாளியை அழைத்து உங்கள் ஸ்லாட்டை உறுதிசெய்யவும்:",
+        mentionNote: "குறிப்பு/குறிப்பு சேர்க்கவும் (விரும்பினால்)",
+        confirmBtn: "நியமனத்தை உறுதிசெய்யவும்",
+        hireDate: "நியமனத்தின் தேதி",
+        mismatchMsg: "உதவியாளர் விருப்ப பொருந்தாமை! தொழிலாளியை அழைத்து உதவியாளர் பற்றி உறுதிசெய்யவும் அல்லது வேறு தொழிலாளியைத் தேடுங்கள்.",
+        callWorker: "தொழிலாளியை அழைக்கவும்",
+        findAnother: "மற்றொன்றைக் கண்டறியவும்",
+        confirmError: "தயவுசெய்து நியமன தேதியைத் தேர்ந்தெடுக்கவும்!",
+        noWorkersFound: "தொழிலாளர் கிடைக்கவில்லை",
+        selectPurpose: "தயவுசெய்து ஒரு நோக்கத்தைத் தேர்ந்தெடுக்கவும்!",
+        feeCalculation: "மொத்த ஃபீ: ₹",
+        male: "ஆண்", female: "பெண்"
+      },
+      te: {
+        pageTitle: "అందుబాటులో ఉన్న కార్మికులు",
+        searchBtn: "శోధించు",
+        hireBtn: "ఇప్పుడు నియమించండి",
+        backBtn: "నిబంధనకు తిరిగి వెళ్లండి",
+        alreadyHired: "ఇప్పటికే నియమించబడింది",
+        name: "పేరు", age: "వయస్సు", gender: "లింగం", profession: "వృత్తి",
+        location: "స్థానం", wage: "వేతనం", phone: "ఫోన్", languages: "భాషలు",
+        area: "ప్రాంతం", workingHours: "పనిచేసే గంటలు", canAssistant: "సహాయకుడిని తీసుకురాగలడు",
+        yes: "అవును", no: "లేదు", maybe: "బహుశా",
+        assistantQuestion: "కార్మికతో పాటు సహాయకుడిని కోరుకుంటున్నారా?",
+        purposeLabel: "నియామకం యొక్క ప్రయోజనం ఏమిటి?",
+        purposePersonal: "ఖాతగీ (₹20)",
+        purposeCompany: "కంపెనీ/సంస్థ (₹10 ఒక్కొక్కరికి)",
+        personCountLabel: "వ్యక్తుల సంఖ్య:",
+        paymentMsg: "సురక్ష ఫీ కోసం చెల్లింపు ప్రాసెస్‌గా...",
+        paymentSuccess: "చెల్లింపు విజయవంతమైంది! సురక్ష ఫీ సేకరించబడింది.",
+        contactMsg: "దయచేసి కార్మికుడిని కాల్ చేసి మీ స్లాట్‌ను నిర్ధారించుకోండి:",
+        confirmationLabel: "కార్మికుడిని కాల్ చేసి మీ స్లాట్‌ను నిర్ధారించుకోండి:",
+        mentionNote: "ప్రస్తావన/గమనిక జోడించండి (ఐచ్ఛికమైన)",
+        confirmBtn: "నియామకాన్ని నిర్ధారించండి",
+        hireDate: "నియామక తేదీ",
+        mismatchMsg: "సహాయక ప్రాధాన్యత సరిపోలుదు కాదు! కార్మికుడిని కాల్ చేసి సహాయకుడిని గురించి నిర్ధారించుకోండి లేదా మరొక కార్మికుడిని కనుగొనండి.",
+        callWorker: "కార్మికుడిని కాల్ చేయండి",
+        findAnother: "మరొకటి కనుగొనండి",
+        confirmError: "దయచేసి నియామక తేదీని ఎంచుకోండి!",
+        noWorkersFound: "కార్మికులు కనుగొనబడలేదు",
+        selectPurpose: "దయచేసి ప్రయోజనం ఎంచుకోండి!",
+        feeCalculation: "మొత్తం ఫీ: ₹",
+        male: "పురుషుడు", female: "స్త్రీ"
+      },
+      mr: {
+        pageTitle: "उपलब्ध कामगार",
+        searchBtn: "शोध",
+        hireBtn: "आता भाड़ेत घ्या",
+        backBtn: "नोंदणीकडे परत या",
+        alreadyHired: "आधीच भाड़ेत घेतले",
+        name: "नाव", age: "वय", gender: "लिंग", profession: "व्यवसाय",
+        location: "स्थान", wage: "वेतन", phone: "फोन", languages: "भाषा",
+        area: "क्षेत्र", workingHours: "कामाची वेळ", canAssistant: "सहायक आणू शकतात",
+        yes: "हो", no: "नाही", maybe: "कदाचित",
+        assistantQuestion: "तुम्हाला कामगाराबरोबर सहायक हवाय?",
+        purposeLabel: "भाड़ेत घेण्याचा उद्देश्य काय आहे?",
+        purposePersonal: "व्यक्तिगत (₹20)",
+        purposeCompany: "कंपनी/संस्था (₹10 प्रति व्यक्ति)",
+        personCountLabel: "व्यक्तींची संख्या:",
+        paymentMsg: "सुरक्षा शुल्कासाठी पेमेंट प्रक्रियाकरण...",
+        paymentSuccess: "पेमेंट यशस्वी! सुरक्षा शुल्क जमा केले.",
+        contactMsg: "कृपया कामगाराला कॉल करा आणि तुमचा स्लॉट पुष्टी करा:",
+        confirmationLabel: "कामगाराला कॉल करून तुमचा स्लॉट पुष्टी करा:",
+        mentionNote: "नोंद/टिप्पणी जोडा (वैकल्पिक)",
+        confirmBtn: "भाड़ेत पुष्टी करा",
+        hireDate: "भाड़ेत घेण्याची तारीख",
+        mismatchMsg: "सहायक प्राधान्य बेजोड! कामगाराला कॉल करून सहायकाबद्दल पुष्टी करा किंवा दुसरा कामगार शोधा.",
+        callWorker: "कामगाराला कॉल करा",
+        findAnother: "दुसरा शोधा",
+        confirmError: "कृपया भाड़ेत घेण्याची तारीख निवडा!",
+        noWorkersFound: "कोणतेही कामगार सापडले नाहीत",
+        selectPurpose: "कृपया एक उद्देश्य निवडा!",
+        feeCalculation: "एकूण शुल्क: ₹",
+        male: "पुरुष", female: "महिला"
+      },
+      ur: {
+        pageTitle: "دستیاب مزدور",
+        searchBtn: "تلاش کریں",
+        hireBtn: "ابھی کرائے پر لیں",
+        backBtn: "رجسٹریشن پر واپس جائیں",
+        alreadyHired: "پہلے سے کرائے پر لیا گیا",
+        name: "نام", age: "عمر", gender: "صنف", profession: "پیشہ",
+        location: "مقام", wage: "اجرت", phone: "فون", languages: "زبانیں",
+        area: "علاقہ", workingHours: "کام کے اوقات", canAssistant: "معاون لا سکتے ہیں",
+        yes: "ہاں", no: "نہیں", maybe: "شاید",
+        assistantQuestion: "کیا آپ مزدور کے ساتھ معاون چاہتے ہیں؟",
+        purposeLabel: "کرائے پر لینے کا مقصد کیا ہے؟",
+        purposePersonal: "ذاتی (₹20)",
+        purposeCompany: "کمپنی/تنظیم (₹10 فی شخص)",
+        personCountLabel: "افراد کی تعداد:",
+        paymentMsg: "حفاظتی فیس کے لیے ادائیگی پروسیس...",
+        paymentSuccess: "ادائیگی کامیاب! حفاظتی فیس جمع کی گئی۔",
+        contactMsg: "براہ کرم مزدور کو کال کریں اور اپنی کھڑکی کی تصدیق کریں:",
+        confirmationLabel: "مزدور کو کال کر اپنی کھڑکی کی تصدیق کریں:",
+        mentionNote: "ذکر/نوٹ شامل کریں (اختیاری)",
+        confirmBtn: "کرائے کی تصدیق کریں",
+        hireDate: "کرائے کی تاریخ",
+        mismatchMsg: "معاون کی ترجیح میل نہیں کھاتی! مزدور کو کال کر معاون کے بارے میں تصدیق کریں یا دوسرا مزدور تلاش کریں۔",
+        callWorker: "مزدور کو کال کریں",
+        findAnother: "دوسرا تلاش کریں",
+        confirmError: "براہ کرم کرائے کی تاریخ منتخب کریں!",
+        noWorkersFound: "کوئی مزدور نہیں ملا",
+        selectPurpose: "براہ کرم ایک مقصد منتخب کریں!",
+        feeCalculation: "کل فیس: ₹",
+        male: "مرد", female: "عورت"
+      },
+      kn: {
+        pageTitle: "ಲಭ್ಯವಿರುವ ಕಾರ್ಮಿಕರು",
+        searchBtn: "ಹುಡುಕಿ",
+        hireBtn: "ಈಗ ಭಾಡೆಗೆ ಬಳಿ",
+        backBtn: "ನೋಂದಣಿಗೆ ಹಿಂತಿರುಗಿ",
+        alreadyHired: "ಈಗಾಗಲೇ ಭಾಡೆಗೆ ನೀಡಲಾಗಿದೆ",
+        name: "ಹೆಸರು", age: "ವಯಸ್ಸು", gender: "ಲಿಂಗ", profession: "ವೃತ್ತಿ",
+        location: "ಸ್ಥಳ", wage: "ವೇತನ", phone: "ಫೋನ್", languages: "ಭಾಷೆಗಳು",
+        area: "ಪ್ರದೇಶ", workingHours: "ಕೆಲಸದ ಸಮಯ", canAssistant: "ಸಹಾಯಕ ತರಬಹುದು",
+        yes: "ಹೌದು", no: "ಇಲ್ಲ", maybe: "ಬಹುಶಃ",
+        assistantQuestion: "ಕಾರ್ಮಿಕನೊಂದಿಗೆ ಸಹಾಯಕ ಬೇಕೇ?",
+        purposeLabel: "ಭಾಡೆಗೆ ನೀಡುವ ಉದ್ದೇಶ ಏನು?",
+        purposePersonal: "ವೈಯಕ್ತಿಕ (₹20)",
+        purposeCompany: "ಕೋ/ಸಂಸ್ಥೆ (₹10 ಪ್ರತಿ ವ್ಯಕ್ತಿ)",
+        personCountLabel: "ವ್ಯಕ್ತಿಗಳ ಸಂಖ್ಯೆ:",
+        paymentMsg: "ಸುರಕ್ಷೆ ಶುಲ್ಕದ ಅರ್ಹತೆ...",
+        paymentSuccess: "ಪಾವತಿ ಯಶಸ್ವಿ! ಸುರಕ್ಷೆ ಶುಲ್ಕ ಸಂಗ್ರಹ ಮಾಡಲಾಯಿತು.",
+        contactMsg: "ದಯವಿಟ್ಟು ಕಾರ್ಮಿಕನಿಗೆ ಕರೆ ಮಾಡಿ ಮತ್ತು ನಿಮ್ಮ ಸ್ಲಾಟ್ ಖಚಿತಪಡಿಸಿ:",
+        confirmationLabel: "ಕಾರ್ಮಿಕನಿಗೆ ಕರೆ ಮಾಡಿ ನಿಮ್ಮ ಸ್ಲಾಟ್ ಖಚಿತಪಡಿಸಿ:",
+        mentionNote: "ಹೆಸರನ್ನು/ಟಿಪ್ಪಣಿ ಸೇರಿಸಿ (ಐಚ್ಛಿಕ)",
+        confirmBtn: "ಭಾಡೆ ಖಚಿತಪಡಿಸಿ",
+        hireDate: "ಭಾಡೆ ದಿನಾಂಕ",
+        mismatchMsg: "ಸಹಾಯಕ ಆದ್ಯತೆ ಮಿಶ್ರ! ಕಾರ್ಮಿಕನಿಗೆ ಕರೆ ಮಾಡಿ ಸಹಾಯಕನ ಬಗ್ಗೆ ಖಚಿತಪಡಿಸಿ ಅಥವಾ ಇತರ ಕಾರ್ಮಿಕ ಹುಡುಕಿ.",
+        callWorker: "ಕಾರ್ಮಿಕನಿಗೆ ಕರೆ ಮಾಡಿ",
+        findAnother: "ಇತರ ಹುಡುಕಿ",
+        confirmError: "ದಯವಿಟ್ಟು ಭಾಡೆ ದಿನಾಂಕ ಆಯ್ಕೆ ಮಾಡಿ!",
+        noWorkersFound: "ಕಾರ್ಮಿಕರು ಸಿಕ್ಕಿಲ್ಲ",
+        selectPurpose: "ದಯವಿಟ್ಟು ಉದ್ದೇಶ ಆಯ್ಕೆ ಮಾಡಿ!",
+        feeCalculation: "ಒಟ್ಟು ಶುಲ್ಕ: ₹",
+        male: "ಪುರುಷ", female: "ಮಹಿಳೆ"
+      },
+      or: {
+        pageTitle: "ଉପଲବ୍ଧ ଶ୍ରମିକ",
+        searchBtn: "ଖୋଜନ୍ତୁ",
+        hireBtn: "ବର୍ତ୍ତମାନ ଭଡା କରନ୍ତୁ",
+        backBtn: "ନିବନ୍ଧନକୁ ଫେରନ୍ତୁ",
+        alreadyHired: "ଏହା ପୂର୍ବରୁ ଭଡା ନିଆଯାଇଛି",
+        name: "ନାମ", age: "ବୟସ", gender: "ଲିଙ୍ଗ", profession: "ବୃତ୍ତି",
+        location: "ସ୍ଥାନ", wage: "ମଜୁରୀ", phone: "ଫୋନ", languages: "ଭାଷାଗୁଡ଼ିକ",
+        area: "ଅଞ୍ଚଳ", workingHours: "କାର୍ୟକାରୀ ସମୟ", canAssistant: "ସହାୟକ ଆଣିପାରେ",
+        yes: "ହଁ", no: "ନା", maybe: "ବୋଧହୁଏ",
+        assistantQuestion: "ଆପଣ ଶ୍ରମିକ ସହିତ ସହାୟକ ଚାହାନ୍ତି କି?",
+        purposeLabel: "ଭଡା ଦେବାର ଉଦ୍ଦେଶ୍ୟ କ'ଣ?",
+        purposePersonal: "ବ୍ୟକ୍ତିଗତ (₹20)",
+        purposeCompany: "କୋ/ଅଭିଲାଷୀ (₹10 ପ୍ରତି ବ୍ୟକ୍ତି)",
+        personCountLabel: "ବ୍ୟକ୍ତିଙ୍କ ସଂଖ୍ୟା:",
+        paymentMsg: "ନିରାପତ୍ତା ଫି ପାଇଁ ଚୋକିବାର ପ୍ରକ୍ରିୟା...",
+        paymentSuccess: "ଚୋକିବା ସଫଳ! ନିରାପତ୍ତା ଫି ସଂଗ୍ରହ କରାଯାଇଛି।",
+        contactMsg: "ଦୟାକରି ଶ୍ରମିକକୁ ଡାକନ୍ତୁ ଏବଂ ଆପଣଙ୍କ ସ୍ଲଟ ନିଶ୍ଚିତ କରନ୍ତୁ:",
+        confirmationLabel: "ଶ୍ରମିକକୁ ଡାକି ଆପଣଙ୍କ ସ୍ଲଟ ନିଶ୍ଚିତ କରନ୍ତୁ:",
+        mentionNote: "ଉଲ୍ଲେଖ/ନୋଟ୍ ଯୋଗ କରନ୍ତୁ (ବୈକଳ୍ପିକ)",
+        confirmBtn: "ଭଡା ନିଶ୍ଚିତ କରନ୍ତୁ",
+        hireDate: "ଭଡା ତାରିଖ",
+        mismatchMsg: "ସହାୟକ ଅଗ୍ରାଧିକାର ବେମେଲ! ଶ୍ରମିକକୁ ଡାକି ସହାୟକ ବିଷୟରେ ନିଶ୍ଚିତ କରନ୍ତୁ ବା ଅନ୍ୟ ଶ୍ରମିକ ଖୋଜନ୍ତୁ।",
+        callWorker: "ଶ୍ରମିକକୁ ଡାକନ୍ତୁ",
+        findAnother: "ଅନ୍ୟ ଖୋଜନ୍ତୁ",
+        confirmError: "ଦୟାକରି ଭଡା ତାରିଖ ବାଛନ୍ତୁ!",
+        noWorkersFound: "କୌଣସି ଶ୍ରମିକ ମିଳିବ ନାହିଁ",
+        selectPurpose: "ଦୟାକରି ଏକ ଉଦ୍ଦେଶ୍ୟ ନିର୍ବାଚନ କରନ୍ତୁ!",
+        feeCalculation: "ମୋଟ ଫି: ₹",
+        male: "ପୁରୁଷ", female: "ମହିଳା"
+      },
+      ml: {
+        pageTitle: "ലഭ്യമായ തൊഴിലാളികൾ",
+        searchBtn: "തിരയുക",
+        hireBtn: "ഇപ്പോൾ നിയമിക്കുക",
+        backBtn: "രജിസ്ട്രേഷനിലേക്ക് മടങ്ങുക",
+        alreadyHired: "ഇതിനകം നിയമിച്ചിരിക്കുന്നു",
+        name: "പേര്", age: "വയസ്സ്", gender: "ലിംഗം", profession: "പേശ",
+        location: "സ്ഥാനം", wage: "കൂലി", phone: "ഫോൺ", languages: "ഭാഷകൾ",
+        area: "പ്രദേശം", workingHours: "പ്രവർത്തന സമയം", canAssistant: "സഹായകനെ കൊണ്ടുവരാൻ കഴിയും",
+        yes: "അതെ", no: "ഇല്ല", maybe: "ഒരുപക്ഷെ",
+        assistantQuestion: "നിങ്ങൾ തൊഴിലാളിയോടൊപ്പം ഒരു സഹായകനെ വേണോ?",
+        purposeLabel: "നിയമനത്തിന്റെ ഉദ്ദേശം എന്താണ്?",
+        purposePersonal: "വ്യക്തിഗത (₹20)",
+        purposeCompany: "കോ/സ്ഥാപനം (₹10 വ്യക്തിക്കു)",
+        personCountLabel: "വ്യക്തികളുടെ എണ്ണം:",
+        paymentMsg: "സുരക്ഷാ ഫീസിനായി പേയ്‌മെന്റ് പ്രോസെസ്സിംഗ്...",
+        paymentSuccess: "പേയ്‌മെന്റ് വിജയകരം! സുരക്ഷാ ഫീസ് ശേഖരിച്ചു.",
+        contactMsg: "ദയവായി തൊഴിലാളിയെ വിളിച്ച് നിങ്ങളുടെ സ്ലോട്ട് സ്ഥിരീകരിക്കുക:",
+        confirmationLabel: "തൊഴിലാളിയെ വിളിച്ച് നിങ്ങളുടെ സ്ലോട്ട് സ്ഥിരീകരിക്കുക:",
+        mentionNote: "പരാമർശം/കുറിപ്പ് ചേർക്കുക (ഐച്ഛികം)",
+        confirmBtn: "നിയമനം സ്ഥിരീകരിക്കുക",
+        hireDate: "നിയമന തീയതി",
+        mismatchMsg: "സഹായക മുൻഗണന പൊരുത്തമില്ല! തൊഴിലാളിയെ വിളിച്ച് സഹായകനെ കുറിച്ച് സ്ഥിരീകരിക്കുക അല്ലെങ്കിൽ മറ്റൊരു തൊഴിലാളിയെ കണ്ടെത്തുക.",
+        callWorker: "തൊഴിലാളിയെ വിളിക്കുക",
+        findAnother: "മറ്റൊന്ന് കണ്ടെത്തുക",
+        confirmError: "ദയവായി നിയമന തീയതി തിരഞ്ഞെടുക്കുക!",
+        noWorkersFound: "തൊഴിലാളികൾ കണ്ടെത്തിയില്ല",
+        selectPurpose: "ദയവായി ഒരു ഉദ്ദേശം തിരഞ്ഞെടുക്കുക!",
+        feeCalculation: "ആകെ ഫീസ്: ₹",
+        male: "പുരുഷൻ", female: "സ്ത്രീ"
+      },
+      pa: {
+        pageTitle: "ਉਪਲਬਧ ਮਜ਼ਦੂਰ",
+        searchBtn: "ਖੋਜ",
+        hireBtn: "ਹੁਣੇ ਮਜ਼ਦੂਰੀ ਲਵੋ",
+        backBtn: "ਰਜਿਸਟਰੇਸ਼ਨ ਤੋ ਵਾਪਸ ਚਲੇ ਜਾਓ",
+        alreadyHired: "ਪਹਿਲੇ ਹੀ ਮਜ਼ਦੂਰੀ ਦਿੱਤੀ ਗਈ",
+        name: "ਨਾਮ", age: "ਉਮਰ", gender: "ਲਿੰਗ", profession: "ਪੇਸ਼ਾ",
+        location: "ਸਥਾਨ", wage: "ਮਜ਼ਦੂਰੀ", phone: "ਫੋਨ", languages: "ਭਾਸ਼ਾਵਾਂ",
+        area: "ਖੇਤਰ", workingHours: "ਕਾਮ ਦੇ ਘੰਟੇ", canAssistant: "ਸਹਾਇਕ ਲਿਆ ਸਕਦੇ ਹਨ",
+        yes: "ਹਾਂ", no: "ਨਾ", maybe: "ਸ਼ਾਇਦ",
+        assistantQuestion: "ਕੀ ਤੁਸੀਂ ਮਜ਼ਦੂਰ ਦੇ ਨਾਲ ਸਹਾਇਕ ਚਾਹੁੰਦੇ ਹੋ?",
+        purposeLabel: "ਮਜ਼ਦੂਰੀ ਦਾ ਮਕਸਦ ਕੀ ਹੈ?",
+        purposePersonal: "ਨਿੱਜੀ (₹20)",
+        purposeCompany: "ਕੰਪਨੀ/ਸੰਸਥਾ (₹10 ਪ੍ਰਤਿ ਵਿਅਕਤੀ)",
+        personCountLabel: "ਲੋਕਾਂ ਦੀ ਗਿਣਤੀ:",
+        paymentMsg: "ਸੁਰੱਖਿਆ ਫੀ ਲਈ ਭੁਗਤਾਨ ਪ੍ਰਕਿਰਿਆ...",
+        paymentSuccess: "ਭੁਗਤਾਨ ਸਫਲ! ਸੁਰੱਖਿਆ ਫੀ ਇਕੱਠਾ ਕਰ ਲਈ ਗਈ।",
+        contactMsg: "ਬ੍ਰਤਾਨਵੀ ਮਜ਼ਦੂਰ ਨੂੰ ਕਾਲ ਕਰੋ ਅਤੇ ਆਪਣਾ ਸਲਾਟ ਪੁਸ਼ਟੀ ਕਰੋ:",
+        confirmationLabel: "ਮਜ਼ਦੂਰ ਨੂੰ ਕਾਲ ਕਰਕੇ ਆਪਣਾ ਸਲਾਟ ਪੁਸ਼ਟੀ ਕਰੋ:",
+        mentionNote: "ਨਕਦ/ਨੋਟ ਸ਼ਾਮਲ ਕਰੋ (ਵਿਕਲਪਿਕ)",
+        confirmBtn: "ਮਜ਼ਦੂਰੀ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ",
+        hireDate: "ਮਜ਼ਦੂਰੀ ਦੀ ਤਾਰੀਖ",
+        mismatchMsg: "ਸਹਾਇਕ ਤਰਜੀਹ ਬੇਮੇਲ! ਮਜ਼ਦੂਰ ਨੂੰ ਕਾਲ ਕਰੋ ਅਤੇ ਸਹਾਇਕ ਬਾਰੇ ਪੁਸ਼ਟੀ ਕਰੋ ਜਾਂ ਕੋਈ ਹੋਰ ਮਜ਼ਦੂਰ ਲੱਭੋ।",
+        callWorker: "ਮਜ਼ਦੂਰ ਨੂੰ ਕਾਲ ਕਰੋ",
+        findAnother: "ਦੂਸਰਾ ਲੱਭੋ",
+        confirmError: "ਕਿਰਪਾ ਕਰਕੇ ਮਜ਼ਦੂਰੀ ਦੀ ਤਾਰੀਖ ਚੁਣੋ!",
+        noWorkersFound: "ਕੋਈ ਮਜ਼ਦੂਰ ਨਹੀਂ ਮਿਲਿਆ",
+        selectPurpose: "ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਮਕਸਦ ਚੁਣੋ!",
+        feeCalculation: "ਕੁੱਲ ਫੀ: ₹",
+        male: "ਮਰਦ", female: "ਔਰਤ"
+      },
+      as: {
+        pageTitle: "উপলব্ধ শ্রমিক",
+        searchBtn: "অনুসন্ধান",
+        hireBtn: "এখনই ভাড়া করুন",
+        backBtn: "নিবন্ধনে ফিরুন",
+        alreadyHired: "ইতিমধ্যে নিয়োগ দেওয়া",
+        name: "নাম", age: "বয়স", gender: "লিঙ্গ", profession: "পেশা",
+        location: "অবস্থান", wage: "মজুরি", phone: "ফোন", languages: "ভাষা",
+        area: "এলাকা", workingHours: "কাজের সময়", canAssistant: "সহায়ক আনতে পারে",
+        yes: "হ্যাঁ", no: "না", maybe: "হতে পারে",
+        assistantQuestion: "আপনি শ্রমিকের সাথে সহায়ক চান?",
+        purposeLabel: "নিয়োগের উদ্দেশ্য কি?",
+        purposePersonal: "ব্যক্তিগত (₹20)",
+        purposeCompany: "কোম্পানি/সংস্থা (₹10 প্রতি ব্যক্তি)",
+        personCountLabel: "ব্যক্তিদের সংখ্যা:",
+        paymentMsg: "নিরাপত্তা ফি এর জন্য অর্থ প্রক্রিয়াকরণ...",
+        paymentSuccess: "পেমেন্ট সফল! নিরাপত্তা ফি সংগ্রহ করা হয়েছে।",
+        contactMsg: "অনুগ্রহ করে শ্রমিককে কল করুন এবং আপনার স্লট নিশ্চিত করুন:",
+        confirmationLabel: "শ্রমিককে কল করে আপনার স্লট নিশ্চিত করুন:",
+        mentionNote: "উল্লেখ/নোট যোগ করুন (ঐচ্ছিক)",
+        confirmBtn: "নিয়োগ নিশ্চিত করুন",
+        hireDate: "নিয়োগের তারিখ",
+        mismatchMsg: "সহায়ক পছন্দের অসামঞ্জস্য! শ্রমিককে কল করে সহায়ক সম্পর্কে নিশ্চিত করুন বা অন্য শ্রমিক খুঁজুন।",
+        callWorker: "শ্রমিককে কল করুন",
+        findAnother: "অন্য খুঁজুন",
+        confirmError: "অনুগ্রহ করে নিয়োগের তারিখ নির্বাচন করুন!",
+        noWorkersFound: "কোনো শ্রমিক পাওয়া যায়নি",
+        selectPurpose: "অনুগ্রহ করে একটি উদ্দেশ্য নির্বাচন করুন!",
+        feeCalculation: "মোট ফি: ₹",
+        male: "পুরুষ", female: "নারী"
+      }
+    };
+
+    function setLanguage(lang) {
+      localStorage.setItem('preferredLanguage', lang);
+      updateLanguageUI(lang);
+      displayWorkers(workers.filter(w => true));
+    }
+
+    function updateLanguageUI(lang) {
+      const data = translations[lang] || translations.en;
+      document.getElementById('pageTitle').textContent = data.pageTitle;
+      document.getElementById('backBtn').textContent = data.backBtn;
+      document.getElementById('langSelector').value = lang;
+      
+      // Update modal labels
+      document.getElementById('modalTitle').textContent = data.hireBtn; // Assuming hireBtn text should be used for modal title
+      document.getElementById('assistantQuestion').textContent = data.assistantQuestion;
+      document.getElementById('assistantNoLabel').textContent = data.no;
+      document.getElementById('assistantYesLabel').textContent = data.yes;
+      document.getElementById('assistantMaybeLabel').textContent = data.maybe;
+      document.getElementById('purposeLabel').textContent = data.purposeLabel;
+      document.getElementById('purposePersonalLabel').textContent = data.purposePersonal;
+      document.getElementById('purposeCompanyLabel').textContent = data.purposeCompany;
+      document.getElementById('personCountLabel').textContent = data.personCountLabel;
+      document.getElementById('confirmationLabel').textContent = data.confirmationLabel;
+      document.getElementById('mentionNote').placeholder = data.mentionNote;
+      document.getElementById('hireDate').placeholder = data.hireDate;
+      document.getElementById('searchBtn').textContent = data.searchBtn;
+      
+      // Update filter placeholders
+      document.getElementById('filterLocation').placeholder = 'Location'; // Placeholder remains constant, translated if needed
+      document.getElementById('filterWage').placeholder = 'Max Wage'; // Placeholder remains constant, translated if needed
+      document.getElementById('filterProfession').children[0].textContent = 'Select Profession'; // Default option translated
+      document.getElementById('filterLanguage').children[0].textContent = 'Select Language'; // Default option translated
+    }
+
+    function displayWorkers(list) {
+      const lang = localStorage.getItem('preferredLanguage') || 'en';
+      const workerList = document.getElementById('workerList');
+      workerList.innerHTML = '';
+
+      if (list.length === 0) {
+        const data = translations[lang] || translations.en;
+        workerList.innerHTML = `<p>${data.noWorkersFound}</p>`;
+        return;
+      }
+
+      list.forEach(worker => {
+        const card = document.createElement('div');
+        card.className = 'worker-card';
+
+        let hiredTagHTML = '';
+        if (hiredWorkers[worker.id]) {
+          const hireInfo = hiredWorkers[worker.id];
+          const hireDate = new Date(hireInfo.date);
+          const today = new Date();
+          if (hireDate >= today) {
+            hiredTagHTML = `<div class="hired-tag">${translations[lang].alreadyHired}</div>`;
+          } else {
+            delete hiredWorkers[worker.id];
+          }
+        }
+
+        const name = lang === 'hi' ? worker.nameHi : worker.nameEn; // This will need expansion for all languages
+        const profession = lang === 'hi' ? worker.professionHi : worker.professionEn; // This will need expansion for all languages
+        const langStr = worker.languages.join(', ');
+        const data = translations[lang] || translations.en;
+
+        card.innerHTML = `
+          ${hiredTagHTML}
+          <h3>${name}</h3>
+          <div class="worker-details">
+            <div class="detail-item"><strong>${data.age}:</strong> ${worker.age}</div>
+            <div class="detail-item"><strong>${data.gender}:</strong> ${worker.gender === 'Male' ? data.male : data.female}</div>
+            <div class="detail-item"><strong>${data.profession}:</strong> ${profession}</div>
+            <div class="detail-item"><strong>${data.location}:</strong> ${worker.locationEn}</div>
+            <div class="detail-item"><strong>${data.area}:</strong> ${worker.area}</div>
+            <div class="detail-item"><strong>${data.workingHours}:</strong> ${worker.workingHours}</div>
+            <div class="detail-item"><strong>${data.wage}:</strong> ₹${worker.wage}</div>
+            <div class="detail-item"><strong>${data.phone}:</strong> ${worker.phone}</div>
+            <div class="detail-item"><strong>${data.languages}:</strong> ${langStr}</div>
+            <div class="detail-item"><strong>${data.canAssistant}:</strong> ${worker.canBringAssistant === 'yes' ? data.yes : (worker.canBringAssistant === 'maybe' ? data.maybe : data.no)}</div>
+          </div>
+          <button class="hire-btn" onclick="openHireModal(${worker.id})">${data.hireBtn}</button>
+        `;
+        workerList.appendChild(card);
+      });
+    }
+
+    function applyFilters() {
+      const location = document.getElementById('filterLocation').value.toLowerCase();
+      const profession = document.getElementById('filterProfession').value.toLowerCase();
+      const language = document.getElementById('filterLanguage').value.toLowerCase();
+      const maxWage = parseInt(document.getElementById('filterWage').value);
+
+      const filtered = workers.filter(worker => {
+        const matchLocation = location === '' || worker.locationEn.toLowerCase().includes(location);
+        const matchProfession = profession === '' || worker.professionEn.toLowerCase().includes(profession);
+        const matchLanguage = language === '' || worker.languages.some(l => l.toLowerCase().includes(language));
+        const matchWage = isNaN(maxWage) || worker.wage <= maxWage;
+        return matchLocation && matchProfession && matchLanguage && matchWage;
+      });
+
+      displayWorkers(filtered);
+    }
+
+    function openHireModal(workerId) {
+      currentWorker = workers.find(w => w.id === workerId);
+      currentHireData = {};
+      document.getElementById('hireModal').classList.add('active');
+      resetModalSteps();
+    }
+
+    function closeHireModal() {
+      document.getElementById('hireModal').classList.remove('active');
+      currentWorker = null;
+    }
+
+    function resetModalSteps() {
+      document.getElementById('step1').style.display = 'block';
+      document.getElementById('step2').style.display = 'none';
+      document.getElementById('step3').style.display = 'none';
+      document.getElementById('mismatchMessage').style.display = 'none';
+      document.querySelectorAll('input[name="hireAssistant"]').forEach(r => r.checked = false);
+      document.querySelectorAll('input[name="hirePurpose"]').forEach(r => r.checked = false);
+      document.getElementById('personCountField').style.display = 'none';
+      document.getElementById('feeDisplay').textContent = '';
+    }
+
+    function proceedToStep2() {
+      const assistantOption = document.querySelector('input[name="hireAssistant"]:checked');
+      if (!assistantOption) {
+        document.getElementById('assistantError').textContent = 'Please select an option';
+        return;
+      }
+
+      currentHireData.assistantNeeded = assistantOption.value;
+
+      if ((assistantOption.value === 'yes' || assistantOption.value === 'maybe') && currentWorker.canBringAssistant === 'no') {
+        showMismatchMessage();
+        return;
+      }
+
+      if (assistantOption.value === 'no' && (currentWorker.canBringAssistant === 'yes' || currentWorker.canBringAssistant === 'maybe')) {
+        showMismatchMessage();
+        return;
+      }
+
+      document.getElementById('step1').style.display = 'none';
+      document.getElementById('step2').style.display = 'block';
+      document.getElementById('assistantError').textContent = '';
+    }
+
+    function backToStep1() {
+      document.getElementById('step1').style.display = 'block';
+      document.getElementById('step2').style.display = 'none';
+      document.getElementById('purposeError').textContent = '';
+    }
+
+    function updateFormSteps() {
+      document.getElementById('personCountField').style.display = 'none';
+    }
+
+    function updateFeeDisplay() {
+      const purpose = document.querySelector('input[name="hirePurpose"]:checked');
+      if (!purpose) return;
+
+      if (purpose.value === 'personal') {
+        const lang = localStorage.getItem('preferredLanguage') || 'en';
+        const data = translations[lang] || translations.en;
+        document.getElementById('feeDisplay').textContent = data.feeCalculation + '20';
+        currentHireData.fee = 20;
+        document.getElementById('personCountField').style.display = 'none';
+      } else {
+        const personCount = parseInt(document.getElementById('personCount').value) || 1;
+        const fee = personCount * 10;
+        const lang = localStorage.getItem('preferredLanguage') || 'en';
+        const data = translations[lang] || translations.en;
+        document.getElementById('feeDisplay').textContent = data.feeCalculation + fee;
+        currentHireData.fee = fee;
+        currentHireData.personCount = personCount;
+        document.getElementById('personCountField').style.display = 'block';
+      }
+    }
+
+    function proceedToPayment() {
+      const purpose = document.querySelector('input[name="hirePurpose"]:checked');
+      if (!purpose) {
+        document.getElementById('purposeError').textContent = translations[localStorage.getItem('preferredLanguage') || 'en'].selectPurpose;
+        return;
+      }
+
+      currentHireData.purpose = purpose.value;
+      document.getElementById('step2').style.display = 'none';
+      document.getElementById('step3').style.display = 'block';
+
+      setTimeout(() => {
+        const lang = localStorage.getItem('preferredLanguage') || 'en';
+        const data = translations[lang] || translations.en;
+        document.getElementById('paymentMsg').innerHTML = `<div class="success-msg">${data.paymentSuccess}</div>`;
+        document.getElementById('contactMsg').textContent = data.contactMsg;
+        document.getElementById('workerContact').value = currentWorker.phone;
+      }, 1000);
+    }
+
+    function confirmHire() {
+      const hireDate = document.getElementById('hireDate').value;
+      if (!hireDate) {
+        document.getElementById('confirmError').textContent = translations[localStorage.getItem('preferredLanguage') || 'en'].confirmError;
+        return;
+      }
+
+      const mentionNote = document.getElementById('mentionNote').value;
+      hiredWorkers[currentWorker.id] = {
+        date: hireDate,
+        mention: mentionNote,
+        purpose: currentHireData.purpose,
+        assistantNeeded: currentHireData.assistantNeeded
+      };
+
+      alert(`Hire confirmed for ${currentWorker.nameEn} on ${hireDate}`);
+      closeHireModal();
+      displayWorkers(workers.filter(w => true));
+    }
+
+    function showMismatchMessage() {
+      const lang = localStorage.getItem('preferredLanguage') || 'en';
+      const data = translations[lang] || translations.en;
+      document.getElementById('step1').style.display = 'none';
+      document.getElementById('mismatchMessage').style.display = 'block';
+      document.getElementById('mismatchText').textContent = data.mismatchMsg;
+    }
+
+    function callWorkerMismatch() {
+      window.location.href = `tel:${currentWorker.phone}`;
+      currentHireData.calledWorker = true;
+      setTimeout(() => {
+        if (confirm('Did you confirm about assistant with the worker? Proceed to payment?')) {
+          document.getElementById('mismatchMessage').style.display = 'none';
+          document.getElementById('step2').style.display = 'block';
+        }
+      }, 1000);
+    }
+
+    function findAnotherWorker() {
+      closeHireModal();
+    }
+
+    function startRecognition(fieldId) {
+      const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.start();
+      recognition.onresult = (event) => {
+        document.getElementById(fieldId).value = event.results[0][0].transcript;
+      };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedLang = localStorage.getItem('preferredLanguage') || 'en';
+      document.getElementById('langSelector').value = savedLang;
+      updateLanguageUI(savedLang);
+      displayWorkers(workers);
+    });
+
+    document.getElementById('hireModal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('hireModal')) closeHireModal();
+    });
+  </script>
+</body>
+</html>
+
